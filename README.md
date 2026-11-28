@@ -10,25 +10,6 @@ v2.0.3ではルール照合と統計計算の割当を削減し、分析処理�
 
 ## はじめに：ログを解析してHTMLレポートを開く
 
-継続監視には明示的に `watch` を指定します。従来の一括解析はそのまま利用できます。
-
-```sh
-webaudit watch /var/log/nginx/access.log
-webaudit watch /var/log/nginx/ --from beginning --format jsonl
-webaudit watch access.log --on-detect ./examples/notify.sh
-webaudit watch access.log --on-detect ./examples/notify.sh --on-detect-event all
-webaudit watch access.log --no-state
-```
-
-初回は末尾から開始し、`--from beginning` で既存内容も読み取ります。保存済み状態があれば
-`--from` より優先します。`--reset-state --from beginning` で明示的に読み直せます。
-`Ctrl+C` で状態を保存して終了します。通常監視に設定ファイル、外部DB、デーモン、ネットワークは不要です。
-Hookは指定時だけ、同じOSユーザーで実行します。
-
-対応ログ、ファイル選択、ローテーション、JSONLスキーマ、状態管理、Hook設定と制限事項は
-[監視・Hookガイド](docs/watch.md)、実行例は[watch examples](examples/watch-examples.md)、
-試験と実測値は[検証記録](docs/watch-validation.md)を参照してください。
-
 ### 1. 実行ファイルをダウンロードする
 
 [GitHub Releases](https://github.com/mikoto2000/webaudit/releases)から、お使いのOSとCPUに合うファイルを取得してください。配布対象はWindows / Linux / macOSのamd64（x86-64）・arm64（ARM64）です。リリースごとの添付ファイルを確認してください。
@@ -82,11 +63,11 @@ Windows / LinuxのARM64環境では、例のファイル名の `amd64` を `arm6
 
 ### 3. 結果を確認する
 
-端末には解析件数・上位5事案・警告が表示されます。生成された `report.html` をブラウザーで開くと、保持された事案の証拠や判定理由を確認できます。HTMLは単一ファイルで、外部画像・CDN・スクリプトを使いません。
+端末には解析件数・上位5事案・警告が表示されます。端末の調査案内は日本語です。`--lang en` は単一HTMLの表示を英語に切り替える指定で、端末要約には適用されません。生成された `report.html` をブラウザーで開くと、保持された事案の証拠や判定理由を確認できます。HTMLは一式の `technical-report.html` と同じ技術者向けレポートです。画面操作用スクリプトとリンク先のCSV・JSON等を内蔵し、1ファイルでオフライン閲覧できます。資料リンクは内蔵ファイルの保存に使います。外部画像・CDN・外部スクリプトは使いません。単一HTMLも既定で機密値をマスクし、`--include-sensitive-evidence` で明示的に解除できます。生成には一時ディレクトリを使用し、終了時に削除します。HTMLの埋め込み後も `--max-report-bytes` の上限を適用します。
 
 まず次の順に確認してください。
 
-1. **解析の状態と警告**：`Analysis partial` や `Warnings` がある場合は、読み込めなかったログや解析上限を確認します。`--verbose` を付けるとファイル別の診断も得られます。
+1. **解析の状態と警告**：第2章の警告や解析不完全の表示がある場合は、読み込めなかったログや解析上限を確認します。`--verbose` を付けるとファイル別の診断も得られます。
 2. **不審な事案と証拠**：送信元IP、技法、観測数、元ファイル・行番号を確認し、必要に応じて元ログを調べます。
 3. **成否判定と追加調査事項**：判定理由と不足情報を読み、アプリケーションのログや応答内容などと照合します。
 
@@ -99,13 +80,34 @@ Windows / LinuxのARM64環境では、例のファイル名の `amd64` を `arm6
 
 攻撃らしさのスコアと成否の確信度は別の値です。スコアは一意ルールの重要度の合計を100で打ち切り、確信度は校正された確率ではなく証拠強度を説明します。判定には理由、正規化履歴、不足情報、追加調査事項を付けます。
 
-HTMLのWebAudit事案と独立したHub・Auraの検出は、一覧表のリンクから各詳細へ移動でき、詳細の末尾から一覧表に戻れます。Hub・Auraの詳細には生ログを最大8件、1件あたり4096バイトまで表示します。Auraの集計検出は、その集計対象に属するログの例です。生ログはHTML出力時のみ解析中に保持し、合計保持量は独自事案の証拠とは別枠で `--max-evidence-bytes` を上限とします。省略時は警告を表示します。
+HTMLのWebAudit事案と独立したHub・Auraの検出は、第3章から第4章の詳細へ進めます。全件のデータはCSV・JSONで確認できます。Hub・Auraの詳細には生ログを最大8件、1件あたり4096バイトまで表示します。Auraの集計検出は、その集計対象に属するログの例です。生ログはHTML出力時のみ解析中に保持し、合計保持量は独自事案の証拠とは別枠で `--max-evidence-bytes` を上限とします。省略時は警告を表示します。
 
-HTMLの事案詳細には、攻撃・検出の種類ごとに「不明な理由」「確認する場所」「何が見つかれば判断できるか」を選択した言語で表示します（既定は日本語）。SQLインジェクション、コマンド実行、機密ファイル、XSS、認証試行、大量アクセスなどに応じ、成功・失敗を裏付ける証拠の例を案内します。複数の種類を検出した事案では、それぞれの案内を表示します。成功・失敗の疑いにも確定に必要な確認案内を付けます。端末の上位5事案にも表示し、JSONでは各事案の `outcome.investigation`、CSVでは `details_json` に含めます。Hub / Aura由来の別枠の検出にはこの案内を付けません。
+HTMLの事案詳細には、攻撃・検出の種類ごとに「不明な理由」「確認する場所」「何が見つかれば判断できるか」を選択した言語で表示します（既定は日本語）。SQLインジェクション、コマンド実行、機密ファイル、XSS、認証試行、大量アクセスなどに応じ、成功・失敗を裏付ける証拠の例を案内します。複数の種類を検出した事案では、それぞれの案内を表示します。成功・失敗の疑いにも確定に必要な確認案内を付けます。端末の上位5事案にも表示し、JSONでは各事案の `outcome.investigation`、CSVでは `details_json` に含めます。単一JSON/CSVのHub / Aura由来の別枠の検出にはこの案内を付けません。技術者向けHTMLは独立検出にも追加確認の方針を表示します。
 
 案内は追加調査の目安であり、証拠を検出したという意味ではありません。時刻・タイムゾーン・対象ホスト・URL、可能ならリクエストIDで当時の記録を照合してください。ログに痕跡がないだけでは失敗と判断できず、記録が残っていない場合は成否不明が続きます。失敗の証拠は確認できた要求の範囲に限られます。現在の環境での再現結果だけでは当時の成否を確定できません。追加証拠を取り込んで自動的に判定を更新する機能はありません。
 
 独自の事案が0件でも、Hub / Aura由来の検出は別に表示されます。警告と解析範囲も併せて確認してください。
+
+## 継続監視したい場合
+
+継続監視には明示的に `watch` を指定します。従来の一括解析はそのまま利用できます。
+
+```sh
+webaudit watch /var/log/nginx/access.log
+webaudit watch /var/log/nginx/ --from beginning --format jsonl
+webaudit watch access.log --on-detect ./examples/notify.sh
+webaudit watch access.log --on-detect ./examples/notify.sh --on-detect-event all
+webaudit watch access.log --no-state
+```
+
+初回は末尾から開始し、`--from beginning` で既存内容も読み取ります。保存済み状態があれば
+`--from` より優先します。`--reset-state --from beginning` で明示的に読み直せます。
+`Ctrl+C` で状態を保存して終了します。通常監視に設定ファイル、外部DB、デーモン、ネットワークは不要です。
+Hookは指定時だけ、同じOSユーザーで実行します。
+
+対応ログ、ファイル選択、ローテーション、JSONLスキーマ、状態管理、Hook設定と制限事項は
+[監視・Hookガイド](docs/watch.md)、実行例は[watch examples](examples/watch-examples.md)、
+試験と実測値は[検証記録](docs/watch-validation.md)を参照してください。
 
 ## よく使う操作
 
@@ -122,7 +124,7 @@ webaudit access.log --lang en -o report-en.html    # 英語
 webaudit access.log --format html --lang en       # 英語HTMLを標準出力へ
 ```
 
-指定できる値は小文字の`ja`と`en`だけです。それ以外や空の値は、解析・ファイル作成前に引数エラー（終了コード2）になります。従来の単一ファイル出力では`--lang`はHTMLに適用し、端末の要約・ヘルプ・JSON・CSVの内容は変更しません。報告書一式では共通モデルの説明文にも適用します。JSON・CSVのキーや判定コードも維持します。
+指定できる値は小文字の`ja`と`en`だけです。それ以外や空の値は、解析・ファイル作成前に引数エラー（終了コード2）になります。単一HTMLでは画面と内蔵資料の説明文に`--lang`を適用し、端末の要約・ヘルプ・JSON・CSVの内容は変更しません。報告書一式では共通モデルの説明文にも適用します。JSON・CSVのキーや判定コードも維持します。
 
 元ログ、URL、IP、ホスト名、User-Agent、ルールID、DBに記録された国名・組織名などは原文を保持します。ライセンス本文とOS・外部ライブラリ由来の診断の詳細も原文のままです。日本語HTMLでは診断の原文であることを示します。
 
@@ -319,7 +321,7 @@ WebAuditは[MIT License](LICENSE)です。AuraDFIR、CrowdSec、CrowdSec Hubを�
 
 共通の `report-spec.md` とHTMLテンプレートも出力し、二次・三次調査へ構成・品質・完了条件を引き継ぎます。[幹部・技術者向けレポートと二次調査の引き継ぎ](docs/reporting/audience-reports.md)を参照してください。
 
-既存の単一ファイル出力とは別に、新しいディレクトリを排他的に作成するバッチ出力を利用できます。11章構成の日本語・英語HTML、原本来歴・解析メタデータ・調査観点カバレッジ・全件証跡・全アクセス統計・事案別の追加調査案内を生成します。[設計と要求対応表](docs/reporting/design.md)を参照してください。
+既存の単一ファイル出力とは別に、新しいディレクトリを排他的に作成するバッチ出力を利用できます。幹部向け・技術者向けの日本語・英語HTML、原本来歴・解析メタデータ・調査観点カバレッジ・全件証跡・全アクセス統計・事案別の追加調査案内を生成します。[設計と要求対応表](docs/reporting/design.md)を参照してください。
 
 ```sh
 webaudit access.log --report-dir report --system-name "対象システム" --investigator "調査担当者" --report-title "アクセスログ調査"
@@ -327,7 +329,7 @@ webaudit access.log --report-dir report --system-name "対象システム" --inv
 
 `--investigation-background`、`--investigation-purpose` も任意指定できます。未指定値は空のまま保持します。`--lang ja|en` に対応します。`--report-dir` は `-o` / `--format` と併用できません。`--max-report-bytes` と `--max-spool-bytes` の既定値はそれぞれ1GiBです。
 
-`report.json`、`report.html`、`manifest.json`、`log-inventory.csv`、`diagnostics/parse-errors.csv`、`diagnostics/excluded-requests.csv`、`diagnostics/execution-log.txt` を生成します。manifestは自身を除く成果物のSHA-256とバイト数を記録します。原本のSHA-256はgzip展開前のファイルbytesが対象で、前後のハッシュを照合します。原本hashの読込み上限にも `--max-file-bytes` を用い、完全なハッシュを取得できない場合や途中で変更された場合は不完全として明示します。
+`report.json`、`executive-summary.html`、`technical-report.html`、`manifest.json`、`log-inventory.csv`、`diagnostics/parse-errors.csv`、`diagnostics/excluded-requests.csv`、`diagnostics/execution-log.txt` を生成します。manifestは自身を除く成果物のSHA-256とバイト数を記録します。原本のSHA-256はgzip展開前のファイルbytesが対象で、前後のハッシュを照合します。原本hashの読込み上限にも `--max-file-bytes` を用い、完全なハッシュを取得できない場合や途中で変更された場合は不完全として明示します。
 
 診断の別紙は `--max-keys` 件までの例です。空行を除外として記録し、同一ファイルの除外は明示的な `--dedup-files` 指定時だけ行います。欠損値はJSONのnull・CSVの空セルで示します。カスタム正規表現の本文はmanifestに保存しません。元ログのパス・証跡には機密情報が含まれ得るため、原本と同様に取り扱ってください。
 
@@ -364,7 +366,7 @@ WebAudit署名では元観測ごとの一致ルール数を検出数、複数ル
 
 ### 報告書の表示と証跡の扱い
 
-`report.html` は外部通信なしで表示・印刷できます。11章の目次、観点別カバレッジ、事案一覧と独立したHub/Aura検出一覧から詳細へ移動でき、詳細から一覧へ戻れます。グラフには値とラベルを併記します。HTMLの表示は事案・独立検出各100件、ルール・カバレッジ各1000件などに制限し、全件データはCSV/JSON別紙で確認します。
+`technical-report.html` は外部通信なしで表示・印刷できます。本文6章と付録の目次、観点別カバレッジ、事案一覧と独立したHub/Aura検出一覧から詳細へ移動でき、詳細から一覧へ戻れます。グラフには値とラベルを併記します。HTMLの表示は事案・独立検出各100件、ルール・カバレッジ各1000件などに制限し、全件データはCSV/JSON別紙で確認します。
 
 代表的な生ログは詳細に、保持上限を超える不審リクエストは`suspicious-requests.csv`に出力します。`related-requests.csv`は集計条件に関連する正常アクセスも含み、全件を不審とみなしません。同じ入力ファイル・行の観測は複数エンジンに一致しても一意に数えます。別ファイル・別行の同文ログは別の観測です。実際のネットワーク取引の一意性は保証しません。
 
@@ -373,6 +375,6 @@ WebAudit署名では元観測ごとの一致ルール数を検出数、複数ル
 重要度は既存ルールの優先度を継承し、影響の確定評価とは区別します。攻撃らしさのスコア、検出確度、成否、成否の証拠強度を分離し、校正された確率に変換しません。観測事実・推定・未確認事項を分け、HTTP 200/403/404のみで侵入や失敗を断定しません。追加調査と予防策の検討を区別し、該当事案の時間帯・IP・ホスト・URIと既存の攻撃別確認案内を出力します。
 
 
-報告書一式の[利用方法・出力契約・件数定義・制約](docs/reporting/output.md)、[要求対応表とテスト](docs/reporting/traceability.md)、[性能と資源使用量](docs/reporting/performance.md)。[日本語サンプル](examples/investigation-ja/report.html) / [英語サンプル](examples/investigation-en/report.html)。
+報告書一式の[利用方法・出力契約・件数定義・制約](docs/reporting/output.md)、[要求対応表とテスト](docs/reporting/traceability.md)、[性能と資源使用量](docs/reporting/performance.md)。[日本語サンプル](examples/investigation-ja/technical-report.html) / [英語サンプル](examples/investigation-en/technical-report.html)。
 
 `--verbose` は stderr に入力ファイルのプログレスバーと読み取り行数を表示します。単一の大きなファイルでも行数は約100ms間隔で更新します。バーは列挙したファイルの処理済み数（重複除外・読み取り失敗を含む）で、解析やレポート生成全体の成功率ではありません。gzip、ディレクトリ、`--report-dir` にも対応します。完了時は改行し、通常レポートのファイル別診断は従来どおり表示します。stdout のレポート形式は変わりません。

@@ -1,6 +1,6 @@
-Synthetic demonstration only. The 2xx sensitive-resource sequence suggests exposure but does not confirm it; the SQLi 500 remains unknown. All report formats use portable source references to examples/sample.log.
+Synthetic demonstration only. The 2xx sensitive-resource sequence suggests exposure but does not confirm it; the SQLi 500 remains unknown. JSON/CSV examples use portable source references to examples/sample.log. Generated technical HTML and its embedded annexes record the source paths from the generation environment.
 
-HTMLのサンプルは既定の日本語です。英語で生成する場合は`webaudit examples/sample.log --lang en -o report-en.html`を実行してください。元ログやルールIDは翻訳しません。
+HTMLのサンプルは単一ファイルの技術者向け報告で、既定の日本語です。一式のサンプルは `investigation-ja/index.html` / `investigation-en/index.html` から幹部向け・技術者向けを選べます。英語で生成する場合は`webaudit examples/sample.log --lang en -o report-en.html`を実行してください。元ログやルールIDは翻訳しません。
 
 ## GeoIP合成例
 
