@@ -9860,8 +9860,8 @@
     "max_spool_bytes": 1073741824,
     "max_output_bytes": 1073741824
   },
-  "started_at": "2026-11-28T15:45:23.0373377Z",
-  "finished_at": "2026-11-28T15:45:23.2913941Z",
+  "started_at": "2026-11-28T15:54:30.4998407Z",
+  "finished_at": "2026-11-28T15:54:30.8705253Z",
   "status": "completed",
   "complete": true,
   "count_quality": "exact",
@@ -11515,9 +11515,9 @@
       "medium": 1
     },
     "schema": "webaudit/2",
-    "version": "2.0.3",
+    "version": "2.2.0",
     "rules_version": "2026.11.20.2",
-    "analyzed_at": "2026-11-28T15:45:23.0378584Z",
+    "analyzed_at": "2026-11-28T15:54:30.4998407Z",
     "files": [
       {
         "path": "F:\\project\\webaudit\\webaudit\\examples\\sample.log",

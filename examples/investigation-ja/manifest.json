@@ -3,16 +3,16 @@
   "report_spec_version": "webaudit/report-spec-1",
   "secondary_template_version": "webaudit/secondary-prompt-1",
   "schema": "webaudit/manifest-1",
-  "version": "2.0.3",
+  "version": "2.2.0",
   "build": {
     "arch": "amd64",
     "go_version": "go1.27.4",
     "os": "windows",
     "vcs.modified": "true",
-    "vcs.revision": "96b3697118495aec9948b98d9c47cab9aad65eb6"
+    "vcs.revision": "b5e743168b6f45af9b7ca304ff91c486523a96c0"
   },
-  "started_at": "2026-11-28T15:45:23.1038029Z",
-  "finished_at": "2026-11-28T15:45:23.3585785Z",
+  "started_at": "2026-11-28T15:54:30.4303304Z",
+  "finished_at": "2026-11-28T15:54:30.7560734Z",
   "settings": {
     "custom_regex": "[not recorded]",
     "custom_regex_sha256": null,
@@ -144,7 +144,7 @@
     },
     {
       "path": "diagnostics/execution-log.txt",
-      "sha256": "1fa61074bfc6a996518e8bb018fc71cdff38731e70b15f48bcc49c362e94f5fd",
+      "sha256": "5851dd12aa9e1790f912ac13d3e0c5b7830cdb58eae2efe5ac85de2527575885",
       "bytes": 454
     },
     {
@@ -159,13 +159,13 @@
     },
     {
       "path": "executive-summary.html",
-      "sha256": "8e716e85a9c26e56a557d9fdc813ef84f472dd3fb35e7acf347d524ce0947290",
-      "bytes": 26257
+      "sha256": "649d554b75e67995a69fc3bf8021592ddd138c36dd85ca0a402250003af450a7",
+      "bytes": 26227
     },
     {
       "path": "executive.html",
-      "sha256": "8e716e85a9c26e56a557d9fdc813ef84f472dd3fb35e7acf347d524ce0947290",
-      "bytes": 26257
+      "sha256": "649d554b75e67995a69fc3bf8021592ddd138c36dd85ca0a402250003af450a7",
+      "bytes": 26227
     },
     {
       "path": "findings.csv",
@@ -264,17 +264,17 @@
     },
     {
       "path": "report-spec.md",
-      "sha256": "31ad2425769a16acd58859eae22f7d99facc4cffbff17b56f1b0bbedcdaaf8fd",
-      "bytes": 10091
+      "sha256": "d27620f6c87bbd643148cd0d09d3bacc238fc64dad7e089777aad79bb363ef54",
+      "bytes": 9967
     },
     {
       "path": "report.css",
-      "sha256": "1886f2a7312c5fed7fdf2b183f3022254de8636d3c31e4ecef31b71bce8489ed",
-      "bytes": 1742
+      "sha256": "f485eba24cea6b355b855c9d2567a87f4ec77001bcb3157d4a371d04d3491cef",
+      "bytes": 1737
     },
     {
       "path": "report.json",
-      "sha256": "9990be579273c40dff01bf719629b9d5db497f89211baee03b3cd90cd92becdd",
+      "sha256": "44f1f1703fb696926859dcbc89d8543d4f638a5bfc451f5477153fd83e6b45db",
       "bytes": 457462
     },
     {
@@ -289,8 +289,8 @@
     },
     {
       "path": "secondary-investigation.js",
-      "sha256": "ce71ff8e48ff080cd8c2b7cd6eae79ad63594c888af529be579600b84b371ee7",
-      "bytes": 6013
+      "sha256": "fe85179666fa19fda8cfdc415fbfc041a6fa71345437ee56a820d9b45da32d89",
+      "bytes": 5965
     },
     {
       "path": "secondary-plan.js",
@@ -369,28 +369,28 @@
     },
     {
       "path": "technical-report.html",
-      "sha256": "442897d1f843b6e1c4915cf0bd3b4adad5d266eec341a22defd83a140cefeda8",
-      "bytes": 355041
+      "sha256": "b0f35e50916859be8e6c9951999b484ddd770300dcfa7b7674996d652ceb3a96",
+      "bytes": 354872
     },
     {
       "path": "technical.html",
-      "sha256": "442897d1f843b6e1c4915cf0bd3b4adad5d266eec341a22defd83a140cefeda8",
-      "bytes": 355041
+      "sha256": "b0f35e50916859be8e6c9951999b484ddd770300dcfa7b7674996d652ceb3a96",
+      "bytes": 354872
     },
     {
       "path": "templates/executive-summary.html",
-      "sha256": "5d5848b7b97d2668fcad559650f3060074fd8c980879f99096bbd98a2852d40a",
-      "bytes": 23107
+      "sha256": "b65aa001d0e0a86541a0dd4622edff0a579d54d2f4e39099009a1b1ab8bbdda5",
+      "bytes": 23074
     },
     {
       "path": "templates/report.css",
-      "sha256": "1886f2a7312c5fed7fdf2b183f3022254de8636d3c31e4ecef31b71bce8489ed",
-      "bytes": 1742
+      "sha256": "f485eba24cea6b355b855c9d2567a87f4ec77001bcb3157d4a371d04d3491cef",
+      "bytes": 1737
     },
     {
       "path": "templates/technical-report.html",
-      "sha256": "11f7e7ef152339bee7c7053c3535122c90e5225fd4791d04d8cd65e3f6aa7b66",
-      "bytes": 50056
+      "sha256": "3a0265a3b481301ca0217b76ddde408258f81f0fe70dbed968077d5204e8f0bb",
+      "bytes": 49972
     }
   ],
   "artifact_hash_scope": "all listed artifacts; manifest excludes its own hash"
