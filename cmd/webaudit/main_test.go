@@ -215,12 +215,12 @@ func TestHTMLUpstreamRawLogsFromGzip(t *testing.T) {
 			}
 			html = string(data)
 		}
-		at := strings.Index(html, `<article id="upstream-`)
+		at := strings.Index(html, `<article id="DET-`)
 		if at < 0 {
 			t.Fatal("missing upstream detail")
 		}
 		details := html[at:]
-		if !strings.Contains(details, "<pre>192.0.2.1") || !strings.Contains(details, "&lt;script&gt;bad&lt;/script&gt;") || strings.Contains(details, "<script>") {
+		if !strings.Contains(details, "<pre>192.0.2.1") || !strings.Contains(details, "&lt;script&gt;bad&lt;/script&gt;") || strings.Contains(details, "<script>bad</script>") {
 			t.Fatal("missing or unsafe raw source logs")
 		}
 	}

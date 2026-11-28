@@ -107,3 +107,12 @@ Phase6では集計型を含む観点の直接/関連リクエストをspoolか�
 | 6 | [#36](https://github.com/mikoto2000/webaudit/pull/36) | 統合テスト/測定/サンプル生成済。最終CI・マージ状態はPRおよび作業記録を参照 |
 
 Java移植との照合で国DBのみ利用時のASN類似性を評価不能とする前提確認を補正した。`TestCoverageRequiresASNDatabaseForASNSimilarity`が未修正で失敗し、補正後に成功する。国別統計の利用可否とは独立に扱う。
+
+## レポートの出力改善
+
+一式の従来の `report.html` を廃止し、幹部向け・技術者向けの2種類に統一。CLIの単一HTMLも同じ技術者向け報告を使い、スクリプトとリンク先資料を内蔵する。JSON/CSV/summary/watchの形式は維持する。
+
+- `TestBundleAudienceArtifactsShareActualFindings`: 従来ファイルが存在せず、両レポートと成果物参照・manifestが整合すること。
+- `TestStandaloneTechnicalReportIsSelfContained`: 日英・対象ID・内部リンク・内蔵JSON・ブラウザーの改行正規化後のCSPハッシュ。
+- `TestStandaloneMasksHostileEvidence`: 画面と復号した内蔵資料のマスク、HTML安全表示、出力容量上限。
+- `TestBundleAudienceBrowserPromptParity`: 一式と単一HTMLの実スクリプトについて、DOMスタブで対象選択・文面一致・コピー代替・Markdown保存を確認。実ブラウザーの表示・印刷検証とは区別する。

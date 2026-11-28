@@ -132,11 +132,11 @@ func TestBundleNoHitEmptyAndFormulaSafeMetadata(t *testing.T) {
 		if r.Summary.SuspiciousRequests != 0 || len(r.Analysis.Findings) != 0 {
 			t.Fatal("invented malicious request")
 		}
-		html, err := os.ReadFile(filepath.Join(dir, "report", "report.html"))
+		html, err := os.ReadFile(filepath.Join(dir, "report", "technical-report.html"))
 		if err != nil {
 			t.Fatal(err)
 		}
-		if strings.Contains(string(html), "<script") || strings.Contains(string(html), "https://cdn.") {
+		if strings.Contains(string(html), "<script>") || strings.Contains(string(html), "https://cdn.") {
 			t.Fatal("active external content")
 		}
 	}
@@ -169,7 +169,7 @@ func TestBundleHostileEvidenceIsSafeAcrossArtifacts(t *testing.T) {
 			t.Fatal("CSV structural JSON damaged")
 		}
 	}
-	data, err := os.ReadFile(filepath.Join(target, "report.html"))
+	data, err := os.ReadFile(filepath.Join(target, "technical-report.html"))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -9851,17 +9851,17 @@
   "schema": "webaudit/investigation-1",
   "metadata": {
     "include_sensitive_evidence": false,
-    "title": "アクセスログ調査報告書（合成サンプル）",
-    "system": "サンプルシステム",
+    "title": "",
+    "system": "",
     "background": "",
     "purpose": "",
-    "investigator": "検証担当",
+    "investigator": "",
     "language": "ja",
     "max_spool_bytes": 1073741824,
     "max_output_bytes": 1073741824
   },
-  "started_at": "2026-11-27T11:37:13.3265026Z",
-  "finished_at": "2026-11-27T11:37:13.4811297Z",
+  "started_at": "2026-11-28T15:54:30.4303304Z",
+  "finished_at": "2026-11-28T15:54:30.7560734Z",
   "status": "completed",
   "complete": true,
   "count_quality": "exact",
@@ -11515,9 +11515,9 @@
       "medium": 1
     },
     "schema": "webaudit/2",
-    "version": "2.1.1",
+    "version": "2.2.0",
     "rules_version": "2026.11.20.2",
-    "analyzed_at": "2026-11-27T11:37:13.3265026Z",
+    "analyzed_at": "2026-11-28T15:54:30.4303304Z",
     "files": [
       {
         "path": "F:\\project\\webaudit\\webaudit\\examples\\sample.log",

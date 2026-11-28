@@ -9851,17 +9851,17 @@
   "schema": "webaudit/investigation-1",
   "metadata": {
     "include_sensitive_evidence": false,
-    "title": "Access log investigation (synthetic sample)",
-    "system": "Sample system",
+    "title": "",
+    "system": "",
     "background": "",
     "purpose": "",
-    "investigator": "Verification operator",
+    "investigator": "",
     "language": "en",
     "max_spool_bytes": 1073741824,
     "max_output_bytes": 1073741824
   },
-  "started_at": "2026-11-27T11:37:15.1835822Z",
-  "finished_at": "2026-11-27T11:37:15.3187258Z",
+  "started_at": "2026-11-28T15:54:30.4998407Z",
+  "finished_at": "2026-11-28T15:54:30.8705253Z",
   "status": "completed",
   "complete": true,
   "count_quality": "exact",
@@ -11515,9 +11515,9 @@
       "medium": 1
     },
     "schema": "webaudit/2",
-    "version": "2.1.1",
+    "version": "2.2.0",
     "rules_version": "2026.11.20.2",
-    "analyzed_at": "2026-11-27T11:37:15.1843526Z",
+    "analyzed_at": "2026-11-28T15:54:30.4998407Z",
     "files": [
       {
         "path": "F:\\project\\webaudit\\webaudit\\examples\\sample.log",

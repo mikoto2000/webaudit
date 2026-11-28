@@ -3,16 +3,16 @@
   "report_spec_version": "webaudit/report-spec-1",
   "secondary_template_version": "webaudit/secondary-prompt-1",
   "schema": "webaudit/manifest-1",
-  "version": "2.1.1",
+  "version": "2.2.0",
   "build": {
     "arch": "amd64",
     "go_version": "go1.27.4",
     "os": "windows",
-    "vcs.modified": "false",
-    "vcs.revision": "a0133cecd879a52b09e915f0ca0add400223e1e9"
+    "vcs.modified": "true",
+    "vcs.revision": "b5e743168b6f45af9b7ca304ff91c486523a96c0"
   },
-  "started_at": "2026-11-27T11:37:13.3265026Z",
-  "finished_at": "2026-11-27T11:37:13.4811297Z",
+  "started_at": "2026-11-28T15:54:30.4303304Z",
+  "finished_at": "2026-11-28T15:54:30.7560734Z",
   "settings": {
     "custom_regex": "[not recorded]",
     "custom_regex_sha256": null,
@@ -84,8 +84,8 @@
   "artifacts": [
     {
       "path": "README.md",
-      "sha256": "5edf6a28b5b2a27b1833fbb32a558b2584616a09056d3ee9d03499dbb81e0047",
-      "bytes": 1703
+      "sha256": "3228c8ff781c1508181689e91e168993ebe475a9b490323705a62f066d65a8bd",
+      "bytes": 1617
     },
     {
       "path": "action-plan.csv",
@@ -144,7 +144,7 @@
     },
     {
       "path": "diagnostics/execution-log.txt",
-      "sha256": "123cc26e46b6215f49f681c1977c966e45778d83da0412ca54394684669fb4f1",
+      "sha256": "5851dd12aa9e1790f912ac13d3e0c5b7830cdb58eae2efe5ac85de2527575885",
       "bytes": 454
     },
     {
@@ -159,13 +159,13 @@
     },
     {
       "path": "executive-summary.html",
-      "sha256": "4df2403aae73d1a10cbd5139ebc65c2145ef6b60f0350836933a7afe6b115ced",
-      "bytes": 26308
+      "sha256": "649d554b75e67995a69fc3bf8021592ddd138c36dd85ca0a402250003af450a7",
+      "bytes": 26227
     },
     {
       "path": "executive.html",
-      "sha256": "4df2403aae73d1a10cbd5139ebc65c2145ef6b60f0350836933a7afe6b115ced",
-      "bytes": 26308
+      "sha256": "649d554b75e67995a69fc3bf8021592ddd138c36dd85ca0a402250003af450a7",
+      "bytes": 26227
     },
     {
       "path": "findings.csv",
@@ -273,14 +273,9 @@
       "bytes": 1737
     },
     {
-      "path": "report.html",
-      "sha256": "b52cf2dae0dcf3f130911f9f7f9c63fb5e8168d3bc3b1b2937af84b4f9f3fd05",
-      "bytes": 312216
-    },
-    {
       "path": "report.json",
-      "sha256": "5826a557c8060f61632095a7b82e6d50cd96305b2ad189aaa239bdc47626f734",
-      "bytes": 457555
+      "sha256": "44f1f1703fb696926859dcbc89d8543d4f638a5bfc451f5477153fd83e6b45db",
+      "bytes": 457462
     },
     {
       "path": "risk-register.csv",
@@ -374,13 +369,13 @@
     },
     {
       "path": "technical-report.html",
-      "sha256": "51292d0d90e0c0f39d652fdc3af0750afdeddb4439dc501d8451923fe27fca34",
-      "bytes": 354923
+      "sha256": "b0f35e50916859be8e6c9951999b484ddd770300dcfa7b7674996d652ceb3a96",
+      "bytes": 354872
     },
     {
       "path": "technical.html",
-      "sha256": "51292d0d90e0c0f39d652fdc3af0750afdeddb4439dc501d8451923fe27fca34",
-      "bytes": 354923
+      "sha256": "b0f35e50916859be8e6c9951999b484ddd770300dcfa7b7674996d652ceb3a96",
+      "bytes": 354872
     },
     {
       "path": "templates/executive-summary.html",

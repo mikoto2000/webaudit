@@ -29,10 +29,13 @@ func TestBundleAudienceArtifactsShareActualFindings(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
+			if _, err := os.Stat(filepath.Join(dir, "report.html")); !os.IsNotExist(err) {
+				t.Fatal("obsolete report.html must not be generated", err)
+			}
 			for _, name := range []string{"executive.html", "technical.html", "index.html", "data/decision-support.json", "data/investigation-plan.json", "risk-rules.json", "risk-register.csv", "action-plan.csv", "prompts/secondary-investigation-all.md", "prompts/secondary-investigation-priority.md", "secondary-investigation.js", "secondary-plan.js"} {
 				audienceRead(t, dir, name)
 			}
-			for _, name := range []string{"index.html", "executive-summary.html", "technical-report.html", "report.html"} {
+			for _, name := range []string{"index.html", "executive-summary.html", "technical-report.html"} {
 				page := string(audienceRead(t, dir, name))
 				link := strings.Index(page, `href="suspicious-requests.csv"`)
 				if link < 0 {
@@ -262,6 +265,19 @@ func TestBundleAudienceBrowserPromptParity(t *testing.T) {
 			t.Fatalf("browser runtime verification: %v\n%s", err, data)
 		}
 		t.Log(lang, string(data))
+		page, err := standaloneHTML(string(audienceRead(t, dir, "technical-report.html")), dir, 1<<30, lang)
+		if err != nil {
+			t.Fatal(err)
+		}
+		standalone := filepath.Join(t.TempDir(), "technical.html")
+		if err := os.WriteFile(standalone, []byte(page), 0600); err != nil {
+			t.Fatal(err)
+		}
+		cmd = exec.Command(node, "testdata/audience-runtime.cjs", dir, standalone)
+		if data, err = cmd.CombinedOutput(); err != nil {
+			t.Fatalf("standalone runtime verification: %v\n%s", err, data)
+		}
+		t.Log(lang, "standalone", string(data))
 	}
 }
 

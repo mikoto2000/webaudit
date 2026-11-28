@@ -130,7 +130,7 @@ func TestInvestigationHTMLChaptersNavigationAndSharedRecommendations(t *testing.
 			if err != nil {
 				t.Fatal(err)
 			}
-			data, err := os.ReadFile(filepath.Join(target, "report.html"))
+			data, err := os.ReadFile(filepath.Join(target, "technical-report.html"))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -299,7 +299,7 @@ func TestBundleEscapesControlCharactersEvenWithSensitiveEvidence(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	data, err := os.ReadFile(filepath.Join(target, "report.html"))
+	data, err := os.ReadFile(filepath.Join(target, "technical-report.html"))
 	if err != nil {
 		t.Fatal(err)
 	}

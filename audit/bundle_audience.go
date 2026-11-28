@@ -479,12 +479,6 @@ func writeAudienceReports(b *bundleWriter, r *InvestigationReport) error {
 			return err
 		}
 	}
-	// Keep the established bundle entry script-free for existing offline consumers.
-	legacy := strings.Replace(technical.String(), `<nav id="contents">`, `<p><a href="executive-summary.html">`+audienceText(p.Language, "まず結果と次の対応を見る（やさしい要約）", "Start with results and next steps (plain-language summary)")+`</a> · <a href="technical-report.html#secondary-investigation">`+audienceText(p.Language, "二次調査プロンプト生成", "Secondary prompt generator")+`</a></p><nav id="contents">`, 1)
-	legacy = strings.Replace(legacy, "</ol>", `<li><a href="technical-report.html#investigation-workflow">`+audienceText(p.Language, "追加調査の依頼と結果報告（技術者向け）", "Investigation requests and result reporting (technical report)")+`</a></li></ol>`, 1)
-	if err = text("report.html", legacy); err != nil {
-		return err
-	}
 	return text("index.html", `<!doctype html><html lang="`+p.Language+`"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>WebAudit</title><h1>WebAudit</h1><h2>`+audienceText(p.Language, "初めて読む方へ", "Reading this for the first time?")+`</h2><p><a href="executive-summary.html#quick-read">`+audienceText(p.Language, "まず、結果と次の対応を見る", "Start with the results and next steps")+`</a></p><p>`+audienceText(p.Language, "最初の3項目で、見つかったこと・被害の確認状況・次にすることが分かります。詳しい証拠を確認する場合は技術者向け報告へ進んでください。", "The first three points explain what was found, whether damage is established, and what to do next. Use the technical report for detailed evidence.")+`</p><p><strong><a href="suspicious-requests.csv">`+audienceText(p.Language, "不審アクセスのログ一覧を開く（CSV）", "Open suspicious access logs (CSV)")+`</a></strong></p><h2>`+audienceText(p.Language, "詳しく調べる・資料を使う", "Details and supporting files")+`</h2><ul><li><a href="executive-summary.html">`+audienceText(p.Language, "まず結果と次の対応を見る（やさしい要約）", "Start with results and next steps (plain-language summary)")+`</a></li><li><a href="technical-report.html">`+audienceText(p.Language, "技術者向け報告", "Technical report")+`</a></li><li><a href="technical-report.html#secondary-investigation">`+audienceText(p.Language, "二次調査プロンプト生成", "Secondary prompt generator")+`</a></li><li><a href="report-spec.md">Report specification</a></li><li><a href="report.json">JSON</a></li><li><a href="README.md">README</a></li><li><a href="manifest.json">Manifest</a></li></ul></html>`)
 }
 
@@ -648,7 +642,6 @@ LLM, API key or Internet connection is required.
 
 - executive-summary.html: executive decisions, conditional risks and actions.
 - technical-report.html: detailed investigation and secondary-prompt generator.
-- report.html: established script-free technical entry with links to the new reports.
 - technical.html / executive.html: aliases for the audience-specific reports.
 - report.json: common analysis, decision support and secondary plan.
 - data/investigation-plan.json: trusted task conditions versus untrusted log observations.

@@ -26,7 +26,7 @@ func run(args []string, out, errout io.Writer) int {
 	fs.SetOutput(errout)
 	output := fs.String("o", "", "Write a new report file (default HTML; never overwrite)")
 	var bundle audit.BundleOptions
-	fs.BoolVar(&bundle.IncludeSensitiveEvidence, "include-sensitive-evidence", false, "Bundle only: include unmasked sensitive source values (review before sharing)")
+	fs.BoolVar(&bundle.IncludeSensitiveEvidence, "include-sensitive-evidence", false, "HTML reports: include unmasked sensitive source values (review before sharing)")
 	reportDir := fs.String("report-dir", "", "Create a new investigation report directory (exclusive; batch only)")
 	fs.StringVar(&bundle.Title, "report-title", "", "Optional investigation report title")
 	fs.StringVar(&bundle.System, "system-name", "", "Optional target system name")
@@ -170,7 +170,26 @@ func run(args []string, out, errout io.Writer) int {
 		}
 	}
 	o.RetainUpstreamEvidence = mode == "html"
-	r := audit.Analyze(fs.Args(), o)
+	var r audit.Report
+	var standalone string
+	if mode == "html" {
+		bundle.Language = *language
+		bundle.Warnings = geoWarnings
+		r, standalone, er = audit.GenerateStandaloneReport(fs.Args(), o, bundle)
+		if er != nil {
+			fmt.Fprintln(errout, audit.TerminalSafe(er.Error()))
+			return 1
+		}
+	} else {
+		r = audit.Analyze(fs.Args(), o)
+	}
+	writeReport := func(w io.Writer) error {
+		if mode == "html" {
+			_, err := io.WriteString(w, standalone)
+			return err
+		}
+		return audit.WriteReportWithLanguage(w, r, mode, *language)
+	}
 	for _, w := range geoWarnings {
 		r.AddWarning(w)
 		fmt.Fprintln(errout, audit.TerminalSafe(w))
@@ -190,7 +209,7 @@ func run(args []string, out, errout io.Writer) int {
 			fmt.Fprintln(errout, er)
 			return 2
 		}
-		if er = writeAndCloseReport(f, func(w io.Writer) error { return audit.WriteReportWithLanguage(w, r, mode, *language) }); er != nil {
+		if er = writeAndCloseReport(f, writeReport); er != nil {
 			fmt.Fprintln(errout, "Report write failed:", er)
 			return 1
 		}
@@ -199,7 +218,7 @@ func run(args []string, out, errout io.Writer) int {
 			return 1
 		}
 		fmt.Fprintf(out, "\nReport: %s\n", audit.TerminalSafe(*output))
-	} else if er := audit.WriteReportWithLanguage(out, r, mode, *language); er != nil {
+	} else if er := writeReport(out); er != nil {
 		fmt.Fprintln(errout, er)
 		return 1
 	}
