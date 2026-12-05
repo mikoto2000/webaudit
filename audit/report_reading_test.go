@@ -37,6 +37,9 @@ func TestExecutiveQuickReadMatchesResponse(t *testing.T) {
 				r := InvestigationReport{}
 				r.Metadata.Language = lang
 				r.DecisionSupport.ResponseLevel = tc.level
+				if tc.level == "priority" || tc.level == "planned" {
+					r.DecisionSupport.Risks = []DecisionRisk{{ID: "review-target", Next: "check records"}}
+				}
 				var b bytes.Buffer
 				if err := renderExecutiveReport(&b, &r); err != nil {
 					t.Fatal(err)
@@ -51,10 +54,19 @@ func TestExecutiveQuickReadMatchesResponse(t *testing.T) {
 				if lang == "en" {
 					want, unknown = tc.en, "what happened cannot be assessed"
 				}
-				for _, text := range []string{want, unknown, `href="#next-actions"`} {
+				for _, text := range []string{want, unknown, `href="suspicious-requests.csv"`} {
 					if !strings.Contains(quick, text) {
 						t.Errorf("quick summary missing %q", text)
 					}
+				}
+				if got := strings.Contains(quick, `class="download-link" href="#risk-overview"`); got != (tc.level == "priority") {
+					t.Errorf("priority button visible = %t", got)
+				}
+				if tc.level == "priority" && (!strings.Contains(page, `id="risk-overview"`) || !strings.Contains(page, "check records")) {
+					t.Error("priority link must lead to follow-up checks")
+				}
+				if strings.Contains(quick, `href="#next-actions"`) {
+					t.Error("unexpected link to empty actions")
 				}
 				if strings.Contains(quick, "No suspicious candidates") || strings.Contains(quick, "不審な候補は見つかりませんでした") {
 					t.Error("zero parsed observations must not be presented as a no-hit analysis")
