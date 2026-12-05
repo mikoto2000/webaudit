@@ -374,6 +374,30 @@ func renderSecondaryPrompt(p SecondaryPlan, ids []string, paths SecondaryPaths) 
 	return b.String(), nil
 }
 
+func writeAudienceCSVs(b *bundleWriter, r *InvestigationReport) error {
+	if err := b.csv("risk-register.csv", []string{"risk_id", "case_id", "kind", "profile", "title", "priority", "priority_reason", "outcome", "condition", "conditional_impact", "next_action", "escalation", "if_deferred"}, func(write func(...string) error) error {
+		for _, x := range r.DecisionSupport.Risks {
+			if err := write(x.ID, x.CaseID, x.Kind, x.Profile, x.Title, x.Priority, x.PriorityReason, x.Outcome, x.Condition, x.Impact, x.Next, x.Escalation, x.Defer); err != nil {
+				return err
+			}
+		}
+		return nil
+	}); err != nil {
+		return err
+	}
+	if err := b.csv("action-plan.csv", []string{"action_id", "case_id", "risk_id", "action", "suggested_timing", "suggested_owner", "materials", "completion", "status"}, func(write func(...string) error) error {
+		for _, x := range r.DecisionSupport.Actions {
+			if err := write(x.ID, x.CaseID, x.RiskID, x.Action, x.Timing, x.Owner, strings.Join(x.Materials, ";"), x.Completion, x.Status); err != nil {
+				return err
+			}
+		}
+		return nil
+	}); err != nil {
+		return err
+	}
+	return nil
+}
+
 func writeAudienceReports(b *bundleWriter, r *InvestigationReport) error {
 	text := func(name, value string) error {
 		return b.write(name, func(w io.Writer) error { _, e := io.WriteString(w, value); return e })
@@ -395,26 +419,6 @@ func writeAudienceReports(b *bundleWriter, r *InvestigationReport) error {
 		if err := b.json(item.name, item.value); err != nil {
 			return err
 		}
-	}
-	if err := b.csv("risk-register.csv", []string{"risk_id", "case_id", "kind", "profile", "title", "priority", "priority_reason", "outcome", "condition", "conditional_impact", "next_action", "escalation", "if_deferred"}, func(write func(...string) error) error {
-		for _, x := range r.DecisionSupport.Risks {
-			if err := write(x.ID, x.CaseID, x.Kind, x.Profile, x.Title, x.Priority, x.PriorityReason, x.Outcome, x.Condition, x.Impact, x.Next, x.Escalation, x.Defer); err != nil {
-				return err
-			}
-		}
-		return nil
-	}); err != nil {
-		return err
-	}
-	if err := b.csv("action-plan.csv", []string{"action_id", "case_id", "risk_id", "action", "suggested_timing", "suggested_owner", "materials", "completion", "status"}, func(write func(...string) error) error {
-		for _, x := range r.DecisionSupport.Actions {
-			if err := write(x.ID, x.CaseID, x.RiskID, x.Action, x.Timing, x.Owner, strings.Join(x.Materials, ";"), x.Completion, x.Status); err != nil {
-				return err
-			}
-		}
-		return nil
-	}); err != nil {
-		return err
 	}
 	all, high := []string{}, []string{}
 	for _, c := range p.Cases {

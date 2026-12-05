@@ -26,6 +26,9 @@ func GenerateStandaloneReport(paths []string, o Options, b BundleOptions) (Repor
 	if err != nil {
 		return Report{}, "", err
 	}
+	if r.OutputLimited {
+		return r.Analysis, "", fmt.Errorf("standalone report byte limit exceeded; use --report-dir for a partial report")
+	}
 	page, err := os.ReadFile(filepath.Join(target, "technical-report.html"))
 	if err != nil {
 		return r.Analysis, "", err
