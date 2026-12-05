@@ -66,6 +66,47 @@ func TestBundleCSVStopsAtWholeRecord(t *testing.T) {
 	}
 }
 
+func TestUnlimitedBundleCSVBeyondPreviousLimit(t *testing.T) {
+	// Start at the old limit without allocating a GiB of test data.
+	b := &bundleWriter{dir: t.TempDir(), used: 1 << 30, limit: BundleOptions{}.defaults().MaxOutputBytes}
+	err := b.csv("rows.csv", []string{"value"}, func(write func(...string) error) error {
+		return write("after the first GiB")
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows := bundleCSV(t, filepath.Join(b.dir, "rows.csv"))
+	if len(rows) != 1 || rows[0]["value"] != "after the first GiB" {
+		t.Fatalf("missing row beyond the previous limit: %v", rows)
+	}
+}
+
+func TestUnlimitedBundleWriteFailureKeepsMarker(t *testing.T) {
+	dir := t.TempDir()
+	input := filepath.Join(dir, "input.log")
+	if err := os.WriteFile(input, nil, 0600); err != nil {
+		t.Fatal(err)
+	}
+	target := filepath.Join(dir, "report")
+	// Occupy the first CSV path after the exclusive output directory exists.
+	o := Options{Progress: func(p InputProgress) {
+		if p.CompletedFiles == 0 {
+			if err := os.Mkdir(filepath.Join(target, "suspicious-requests.csv"), 0700); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}}
+	if _, err := GenerateBundle([]string{input}, target, o, BundleOptions{}); err == nil {
+		t.Fatal("expected a filesystem error")
+	}
+	if _, err := os.Stat(filepath.Join(target, "INCOMPLETE")); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(target, "manifest.json")); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("unexpected manifest: %v", err)
+	}
+}
+
 func TestBundleOutputLimitPreservesHTMLManifestAndCSVRanges(t *testing.T) {
 	dir := t.TempDir()
 	input := filepath.Join(dir, "audit.log")

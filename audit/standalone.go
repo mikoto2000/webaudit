@@ -15,6 +15,9 @@ import (
 // GenerateBundle. Scripts and downloadable annexes travel inside the HTML file.
 // Temporary artifacts are private and removed when generation finishes.
 func GenerateStandaloneReport(paths []string, o Options, b BundleOptions) (Report, string, error) {
+	if b.MaxOutputBytes <= 0 {
+		b.MaxOutputBytes = 1 << 30
+	}
 	b = b.defaults()
 	dir, err := os.MkdirTemp("", "webaudit-standalone-")
 	if err != nil {

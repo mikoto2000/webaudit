@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 	"webaudit/audit"
@@ -34,7 +35,14 @@ func run(args []string, out, errout io.Writer) int {
 	fs.StringVar(&bundle.Purpose, "investigation-purpose", "", "Optional investigation purpose")
 	fs.StringVar(&bundle.Investigator, "investigator", "", "Optional investigator name")
 	fs.Int64Var(&bundle.MaxSpoolBytes, "max-spool-bytes", 1<<30, "Maximum private report spool bytes")
-	fs.Int64Var(&bundle.MaxOutputBytes, "max-report-bytes", 1<<30, "Maximum total report artifact bytes")
+	fs.Func("max-report-bytes", "Limit total report artifact `bytes`. Directory reports default to unlimited and may use substantial disk space. Set 1073741824 for the previous 1 GiB limit (also the standalone HTML default).", func(value string) error {
+		limit, err := strconv.ParseInt(value, 0, 64)
+		if err != nil || limit < 1 || limit > 1<<50 {
+			return fmt.Errorf("expected a positive byte limit up to %d", int64(1<<50))
+		}
+		bundle.MaxOutputBytes = limit
+		return nil
+	})
 	format := fs.String("format", "", "html, json or csv (default console summary)")
 	language := fs.String("lang", "ja", "Report language: ja or en (default ja; legacy JSON/CSV unchanged)")
 	verbose := fs.Bool("verbose", false, "Show input progress and file-level diagnostics on stderr")
@@ -94,7 +102,7 @@ func run(args []string, out, errout io.Writer) int {
 		fmt.Fprintln(errout, "--report-dir cannot be combined with -o or --format")
 		return 2
 	}
-	if bundle.MaxSpoolBytes < 1 || bundle.MaxSpoolBytes > 1<<50 || bundle.MaxOutputBytes < 1 || bundle.MaxOutputBytes > 1<<50 {
+	if bundle.MaxSpoolBytes < 1 || bundle.MaxSpoolBytes > 1<<50 {
 		fmt.Fprintln(errout, "Invalid report resource limits")
 		return 2
 	}
