@@ -290,15 +290,37 @@ var secretJSON = regexp.MustCompile(`(?i)("(?:http_)?(?:authorization|cookie|set
 var secretBearer = regexp.MustCompile(`(?i)\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]+`)
 
 func maskReportString(s string) string {
-	s = secretJSON.ReplaceAllString(s, `${1}"[REDACTED]"`)
-	s = secretQuery.ReplaceAllString(s, `${1}[REDACTED]`)
-	s = secretPair.ReplaceAllString(s, `${1}[REDACTED]`)
-	s = secretHeader.ReplaceAllString(s, `${1}[REDACTED]`)
-	return secretBearer.ReplaceAllString(s, `${1} [REDACTED]`)
+	// Skip expressions whose required delimiters are absent. Apply the
+	// replacements in order because a value may contain several forms.
+	if strings.Contains(s, ":") && strings.Contains(s, `"`) {
+		s = secretJSON.ReplaceAllString(s, `${1}"[REDACTED]"`)
+	}
+	if strings.Contains(s, "=") || strings.Contains(s, "%3") {
+		s = secretQuery.ReplaceAllString(s, `${1}[REDACTED]`)
+	}
+	if strings.Contains(s, "=") {
+		s = secretPair.ReplaceAllString(s, `${1}[REDACTED]`)
+	}
+	if strings.Contains(s, ":") {
+		s = secretHeader.ReplaceAllString(s, `${1}[REDACTED]`)
+	}
+	if strings.ContainsAny(s, "Bb") && strings.ContainsAny(s, " \t\r\n\f") {
+		s = secretBearer.ReplaceAllString(s, `${1} [REDACTED]`)
+	}
+	return s
 }
 func escapeReportControls(s string) string {
+	i := 0
+	for i < len(s) && s[i] >= ' ' && s[i] <= '~' {
+		i++
+	}
+	if i == len(s) {
+		return s
+	}
 	var out strings.Builder
-	for _, r := range s {
+	out.Grow(len(s))
+	out.WriteString(s[:i])
+	for _, r := range s[i:] {
 		if unicode.IsControl(r) || unicode.Is(unicode.Bidi_Control, r) {
 			fmt.Fprintf(&out, "\\u%04X", r)
 		} else {

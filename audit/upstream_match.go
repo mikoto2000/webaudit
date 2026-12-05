@@ -43,8 +43,11 @@ func makeSourceView(e Event) sourceView {
 	return sourceView{full: full, req: req, args: args, lower: lower, upper: upper, dir: dir, frag: frag, filename: filename, ext: ext, qu: qu, pu: pu, static: static}
 }
 
+type cveProbe struct{ URI, CVE string }
+
 var sourceRX sync.Map
-var sourceLookups = map[string][]map[string]string{}
+var technologyTags = technologyLookup{exact: make(map[string]string)}
+var cveProbes []cveProbe
 var sourceFileRX = regexp.MustCompile(`^(.*/)(?:([^/].*?)(\.[^.]*$|$))?`)
 
 func sourceFile(req string) (dir, frag, ext string) {
@@ -92,67 +95,74 @@ func listSuffix(name, s string) bool {
 	}
 	return false
 }
-func sourceLookup(name, s, key string) bool {
-	if key == "" {
-		return lookupTag(name, s) != ""
-	}
-	for _, row := range sourceLookups[name] {
-		if key != "" {
-			if strings.Contains(s, row[key]) {
-				return true
-			}
-			continue
-		}
-		if lookupRow(row, s) {
-			return true
-		}
-	}
-	return false
+
+type technologyPattern struct{ Type, Pattern, Tag string }
+type technologyLookup struct {
+	exact           map[string]string
+	contains, regex []technologyPattern
 }
-func lookupTag(name, s string) string {
-	rows := sourceLookups[name]
-	tag := ""
-	for _, row := range rows {
-		if row["type"] == "equals" && row["pattern"] == s {
-			tag = row["tag"]
-		}
+
+func (t *technologyLookup) add(p technologyPattern) {
+	switch p.Type {
+	case "equals":
+		t.exact[p.Pattern] = p.Tag
+	case "contains":
+		t.contains = append(t.contains, p)
+	case "regex":
+		t.regex = append(t.regex, p)
 	}
-	if tag != "" {
+}
+
+func (t *technologyLookup) tag(s string) string {
+	if tag := t.exact[s]; tag != "" {
 		return tag
 	}
+	var tag string
 	pos := -1
-	for _, row := range rows {
-		if row["type"] == "contains" {
-			i := strings.Index(s, row["pattern"])
-			if i >= 0 && (pos < 0 || i < pos) {
-				pos = i
-				tag = row["tag"]
-			}
+	for _, p := range t.contains {
+		i := strings.Index(s, p.Pattern)
+		if i >= 0 && (pos < 0 || i < pos) {
+			pos, tag = i, p.Tag
 		}
 	}
 	if tag != "" {
 		return tag
 	}
-	for _, row := range rows {
-		if row["type"] == "regex" && sourceRE(row["pattern"], s) {
-			return row["tag"]
+	for _, p := range t.regex {
+		if sourceRE(p.Pattern, s) {
+			return p.Tag
 		}
 	}
 	return ""
 }
-func lookupRow(row map[string]string, s string) bool {
-	switch row["type"] {
-	case "equals":
-		return s == row["pattern"]
-	case "contains":
-		return strings.Contains(s, row["pattern"])
-	case "regex":
-		return sourceRE(row["pattern"], s)
+
+func matchingCVE(uri string) (string, bool) {
+	for _, p := range cveProbes {
+		if strings.Contains(uri, p.URI) {
+			return p.CVE, true
+		}
 	}
-	return false
+	return "", false
 }
-func sourceMatch(r SourceRule, e Event) bool { return sourceMatchView(r, e, makeSourceView(e)) }
-func sourceMatchView(r SourceRule, e Event, v sourceView) bool {
+
+func (u *Upstream) badUserAgent(ua string) bool {
+	if match, ok := u.badUserAgents[ua]; ok {
+		return match
+	}
+	match := matchPatterns(dataPatterns["bad_user_agents.regex.txt"], ua)
+	// Bound retained input even when every request supplies a different UA.
+	if len(ua) <= 4096 {
+		if u.badUserAgents == nil {
+			u.badUserAgents = make(map[string]bool)
+		} else if len(u.badUserAgents) >= 64 {
+			clear(u.badUserAgents)
+		}
+		u.badUserAgents[strings.Clone(ua)] = match
+	}
+	return match
+}
+
+func (u *Upstream) sourceMatchView(r SourceRule, e Event, v sourceView) bool {
 	if e.LogType != "http_access-log" && e.LogType != "http_error-log" {
 		return false
 	}
@@ -222,7 +232,7 @@ func sourceMatchView(r SourceRule, e Event, v sourceView) bool {
 	case "http-backdoors-attempts":
 		return listExact("backdoors.txt", filename)
 	case "http-bad-user-agent":
-		return matchPatterns(dataPatterns["bad_user_agents.regex.txt"], sourceUA(e))
+		return u.badUserAgent(sourceUA(e))
 	case "http-bf-wordpress_bf":
 		return access && filename == "wp-login.php" && verb == "POST" && status == 200
 	case "http-bf-wordpress_bf_xmlrpc":
@@ -234,7 +244,11 @@ func sourceMatchView(r SourceRule, e Event, v sourceView) bool {
 	case "http-cve-2021-42013":
 		return strings.Contains(upper, "/%%32%65%%32%65/")
 	case "http-cve-probing":
-		return denied && sourceLookup("trendy_cves_uris.json", full, "uri")
+		if !denied {
+			return false
+		}
+		_, ok := matchingCVE(full)
+		return ok
 	case "http-dos-bypass-cache":
 		return access && !static && sourceRE(`^[0-9]{7,12}$`, args)
 	case "http-dos-invalid-http-versions":
@@ -276,7 +290,7 @@ func sourceMatchView(r SourceRule, e Event, v sourceView) bool {
 	case "http-sqli-probbing-detection":
 		return listContains("sqli_probe_patterns.txt", args, true)
 	case "http-technology-probing":
-		return denied && sourceLookup("technology_probing.json", full, "")
+		return denied && technologyTags.tag(full) != ""
 	case "http-wordpress-scan":
 		return denied && sourceRE(`(?i)(/wp-.*\.php|/wp-content/plugins/.*\.(txt|md))$`, strings.ToLower(req))
 	case "http-wordpress_user-enum":

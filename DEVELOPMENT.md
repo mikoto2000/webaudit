@@ -51,6 +51,15 @@ go run ./tools/watch-benchmark -mode simulated -lines 86400
 go test ./audit -run='^$' -fuzz=FuzzParse -fuzztime=10s -parallel=4
 ```
 
+手元のログでバッチ解析を1回実行し、CPU時間の内訳を確認できます。`-bench-log` には入力ログの絶対パスを指定します。
+
+```sh
+go test ./audit -run='^$' -bench='^BenchmarkLogFile$/^analysis$' -benchtime=1x -cpuprofile=analysis.prof -args -bench-log=/absolute/path/to/access.log
+go tool pprof -top -cum analysis.prof
+```
+
+レポート一式の生成を含める場合は `^analysis$` を `^bundle$` に変更します。ベンチマークは既定設定で実行し、生成したレポートを一時ディレクトリから削除します。
+
 ## 調査・設計資料
 
 [競合調査](docs/competitor-analysis.md)、[ルール台帳](docs/rule-inventory.md)、[検知設計](docs/detection-design.md) を参照してください。外部データリストは無条件に移植せず、未対応の理由を台帳に記録しています。

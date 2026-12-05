@@ -238,6 +238,26 @@ func TestInvestigationHTMLChaptersNavigationAndSharedRecommendations(t *testing.
 		})
 	}
 }
+func TestReportMaskingDelimiters(t *testing.T) {
+	for _, tc := range []struct{ input, want string }{
+		{`"http_cookie" : "value"`, `"http_cookie" : "[REDACTED]"`},
+		{"uri%3Fapi_Key%3Dvalue", "uri%3Fapi_Key%3D[REDACTED]"},
+		{"?AUTHORIZATION=value&token=second", "?AUTHORIZATION=[REDACTED]&token=[REDACTED]"},
+		{"paſſwd=value", "paſſwd=[REDACTED]"},
+		{"Cookie \t: value", "Cookie \t: [REDACTED]"},
+		{"bAsIc\fYQ==", "bAsIc [REDACTED]"},
+		{"BEARER\tvalue", "BEARER [REDACTED]"},
+		{"192.0.2.1", "192.0.2.1"},
+	} {
+		if got := maskReportString(tc.input); got != tc.want {
+			t.Errorf("maskReportString(%q) = %q, want %q", tc.input, got, tc.want)
+		}
+	}
+	if got := escapeReportControls("printable~\x7f日本\xff\u202e"); got != "printable~\\u007F日本\uFFFD\\u202E" {
+		t.Errorf("escaped report controls = %q", got)
+	}
+}
+
 func TestBundleMasksSecretsWithoutChangingOriginalEvidence(t *testing.T) {
 	dir := t.TempDir()
 	input := filepath.Join(dir, "access.log")
