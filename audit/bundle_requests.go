@@ -100,6 +100,7 @@ type EvidenceSummary struct {
 
 type requestSpool struct {
 	file        *os.File
+	writer      *bufio.Writer
 	path        string
 	limit, used int64
 	truncated   bool
@@ -111,7 +112,7 @@ func newRequestSpool(dir string, limit int64) (*requestSpool, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &requestSpool{file: f, path: f.Name(), limit: limit}, nil
+	return &requestSpool{file: f, writer: bufio.NewWriterSize(f, 128<<10), path: f.Name(), limit: limit}, nil
 }
 func (s *requestSpool) write(r RequestSnapshot) {
 	if s == nil || s.truncated || s.err != nil {
@@ -126,9 +127,14 @@ func (s *requestSpool) write(r RequestSnapshot) {
 		s.truncated = true
 		return
 	}
-	data = append(data, '\n')
-	n, err := s.file.Write(data)
+	n, err := s.writer.Write(data)
 	s.used += int64(n)
+	if err == nil {
+		err = s.writer.WriteByte('\n')
+		if err == nil {
+			s.used++
+		}
+	}
 	s.err = err
 }
 func (s *requestSpool) close() error {
@@ -136,8 +142,12 @@ func (s *requestSpool) close() error {
 		return nil
 	}
 	if s.file != nil {
+		if err := s.writer.Flush(); s.err == nil {
+			s.err = err
+		}
 		err := s.file.Close()
 		s.file = nil
+		s.writer = nil
 		if s.err == nil {
 			s.err = err
 		}

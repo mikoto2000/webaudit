@@ -1,0 +1,20 @@
+[
+  {
+    "mode": "bundle",
+    "build": "before",
+    "rep": 1,
+    "wall_seconds": 80.75608219997957,
+    "cpu_seconds": 92.46875,
+    "output_sha256": "79a9f34209f0ef0985bef3d93b9c7951c5e4b84dc904fca1c99c39285fc3d1d0",
+    "csv_count": 53
+  },
+  {
+    "mode": "bundle",
+    "build": "after",
+    "rep": 1,
+    "wall_seconds": 54.034257100429386,
+    "cpu_seconds": 66.796875,
+    "output_sha256": "79a9f34209f0ef0985bef3d93b9c7951c5e4b84dc904fca1c99c39285fc3d1d0",
+    "csv_count": 53
+  }
+]
