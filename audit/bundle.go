@@ -29,7 +29,7 @@ type BundleOptions struct {
 	Investigator             string   `json:"investigator"`
 	Language                 string   `json:"language"`
 	MaxSpoolBytes            int64    `json:"max_spool_bytes"`
-	MaxOutputBytes           int64    `json:"max_output_bytes"`
+	MaxOutputBytes           int64    `json:"max_output_bytes"` // Zero means unlimited for directory reports.
 }
 
 func (o BundleOptions) defaults() BundleOptions {
@@ -39,7 +39,7 @@ func (o BundleOptions) defaults() BundleOptions {
 	if o.MaxSpoolBytes <= 0 {
 		o.MaxSpoolBytes = 1 << 30
 	}
-	if o.MaxOutputBytes <= 0 {
+	if o.MaxOutputBytes < 0 {
 		o.MaxOutputBytes = 1 << 30
 	}
 	return o
@@ -221,7 +221,7 @@ type bundleLimitWriter struct {
 }
 
 func (w bundleLimitWriter) Write(p []byte) (int, error) {
-	if int64(len(p)) > w.b.limit-w.b.used {
+	if w.b.limit > 0 && int64(len(p)) > w.b.limit-w.b.used {
 		return 0, fmt.Errorf("report output byte limit reached")
 	}
 	n, err := w.w.Write(p)

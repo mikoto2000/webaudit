@@ -330,7 +330,9 @@ WebAuditは[MIT License](LICENSE)です。AuraDFIR、CrowdSec、CrowdSec Hubを�
 webaudit access.log --report-dir report --system-name "対象システム" --investigator "調査担当者" --report-title "アクセスログ調査"
 ```
 
-`--investigation-background`、`--investigation-purpose` も任意指定できます。未指定値は空のまま保持します。`--lang ja|en` に対応します。`--report-dir` は `-o` / `--format` と併用できません。`--max-report-bytes` と `--max-spool-bytes` の既定値はそれぞれ1GiBです。
+`--investigation-background`、`--investigation-purpose` も任意指定できます。未指定値は空のまま保持します。`--lang ja|en` に対応します。`--report-dir` は `-o` / `--format` と併用できません。
+
+`--report-dir` では、既定で成果物合計のバイト数による CSV の打ち切りはありません。大きなログでは出力先のディスクを多く使うため、従来と同じ 1 GiB に制限する場合は `--max-report-bytes 1073741824` を指定してください。指定上限に達したときは、両 HTML と `manifest.json` で各 CSV の収録件数と打ち切りを確認できます。一時スプールの上限（`--max-spool-bytes`）と単一 HTML の成果物上限は、既定でそれぞれ 1 GiB です。
 
 `report.json`、`executive-summary.html`、`technical-report.html`、`manifest.json`、`log-inventory.csv`、`diagnostics/parse-errors.csv`、`diagnostics/excluded-requests.csv`、`diagnostics/execution-log.txt` を生成します。manifestは自身を除く成果物のSHA-256とバイト数を記録します。原本のSHA-256はgzip展開前のファイルbytesが対象で、前後のハッシュを照合します。原本hashの読込み上限にも `--max-file-bytes` を用い、完全なハッシュを取得できない場合や途中で変更された場合は不完全として明示します。
 

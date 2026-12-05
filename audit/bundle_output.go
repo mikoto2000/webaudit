@@ -64,7 +64,9 @@ func (b *bundleWriter) csv(name string, header []string, rows func(func(...strin
 	}
 	capacity := b.limit - b.used
 	file := &bundleCSVFile{path: name, end: csvBoundary{bytes: int64(record.Len())}}
-	file.boundaries = []csvBoundary{file.end}
+	if b.limit > 0 {
+		file.boundaries = []csvBoundary{file.end}
+	}
 	interval := max(1, min(int64(64<<10), b.limit/1024))
 	source, line := slices.Index(header, "source_file"), slices.Index(header, "source_line")
 	err := b.write(name, func(w io.Writer) error {
@@ -89,7 +91,7 @@ func (b *bundleWriter) csv(name string, header []string, rows func(func(...strin
 				return err
 			}
 			size := int64(record.Len())
-			if size > capacity-file.end.bytes {
+			if b.limit > 0 && size > capacity-file.end.bytes {
 				return nil
 			}
 			if _, err := out.Write(record.Bytes()); err != nil {
@@ -100,7 +102,7 @@ func (b *bundleWriter) csv(name string, header []string, rows func(func(...strin
 			if source >= 0 && line >= 0 {
 				file.end.file, file.end.line = safe[source], safe[line]
 			}
-			if file.end.bytes-file.boundaries[len(file.boundaries)-1].bytes >= interval {
+			if b.limit > 0 && file.end.bytes-file.boundaries[len(file.boundaries)-1].bytes >= interval {
 				file.boundaries = append(file.boundaries, file.end)
 			}
 			return nil
@@ -110,7 +112,7 @@ func (b *bundleWriter) csv(name string, header []string, rows func(func(...strin
 		}
 		return out.Flush()
 	})
-	if err == nil {
+	if err == nil && b.limit > 0 {
 		b.csvFiles = append(b.csvFiles, file)
 	}
 	return err
@@ -119,7 +121,7 @@ func (b *bundleWriter) csv(name string, header []string, rows func(func(...strin
 // Make room for headers and closing documents by shortening the largest CSVs
 // at record boundaries. The underlying observations and counters stay intact.
 func (b *bundleWriter) makeRoom(needed int64) error {
-	for needed > b.limit-b.used {
+	for b.limit > 0 && needed > b.limit-b.used {
 		var largest *bundleCSVFile
 		var available int64
 		for _, f := range b.csvFiles {
@@ -165,7 +167,7 @@ func (b *bundleWriter) finishReport(r *InvestigationReport, manifest BundleManif
 		}
 	}
 	docs := writeBundleDocuments
-	for {
+	for b.limit > 0 {
 		if r.OutputLimited {
 			if r.Status != "failed" {
 				r.Status = "partial"

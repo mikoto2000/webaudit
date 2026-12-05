@@ -158,6 +158,48 @@ func TestFailedReportFileIsRemovedAndCanBeRetried(t *testing.T) {
 
 type failedSummaryWriter struct{}
 
+func TestReportDirectoryByteLimits(t *testing.T) {
+	dir := t.TempDir()
+	input := filepath.Join(dir, "access.log")
+	if err := os.WriteFile(input, []byte(logLine+"\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name  string
+		flags []string
+		limit float64
+		code  int
+	}{
+		{"default", nil, 0, 0},
+		{"limited", []string{"--max-report-bytes", "131072"}, 131072, 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			target := filepath.Join(dir, tc.name)
+			var stderr bytes.Buffer
+			args := append([]string{input, "--report-dir", target}, tc.flags...)
+			if code := run(args, io.Discard, &stderr); code != tc.code {
+				t.Fatalf("exit %d: %s", code, stderr.String())
+			}
+			data, err := os.ReadFile(filepath.Join(target, "manifest.json"))
+			var manifest audit.BundleManifest
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := json.Unmarshal(data, &manifest); err != nil {
+				t.Fatal(err)
+			}
+			if manifest.Settings["max_output_bytes"] != tc.limit || manifest.Settings["max_spool_bytes"] != float64(1<<30) || manifest.OutputLimited != (tc.code == 1) || manifest.Complete != (tc.code == 0) {
+				t.Fatalf("unexpected manifest limits or status: %v, complete=%v, limited=%v", manifest.Settings, manifest.Complete, manifest.OutputLimited)
+			}
+		})
+	}
+	for _, value := range []string{"0", "-1", "1125899906842625", "invalid"} {
+		if code := run([]string{input, "--max-report-bytes", value}, io.Discard, io.Discard); code != 2 {
+			t.Errorf("invalid limit %s: exit %d", value, code)
+		}
+	}
+}
+
 func (failedSummaryWriter) Write([]byte) (int, error) { return 0, io.ErrClosedPipe }
 
 func TestSuccessfulReportSurvivesSummaryFailure(t *testing.T) {
