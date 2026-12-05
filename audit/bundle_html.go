@@ -335,7 +335,21 @@ func writeInvestigationHTML(w io.Writer, r *InvestigationReport) error {
 	for _, c := range r.SecondaryInvestigation.Cases {
 		requestIDs[c.ID] = true
 	}
-	functions := template.FuncMap{"requestable": func(id string) bool { return requestIDs[id] }, "requestTargets": func(rec Recommendation) []string {
+	byTarget := map[string][]*TrafficSession{}
+	for i := range r.Sessions.Sessions {
+		session := &r.Sessions.Sessions[i]
+		for _, id := range session.Targets {
+			byTarget[id] = append(byTarget[id], session)
+		}
+	}
+	functions := template.FuncMap{"sessionView": func(id string) any {
+		sessions := byTarget[id]
+		return struct {
+			Scope *SessionEvidence
+			Count int
+			Shown []*TrafficSession
+		}{&r.Sessions, len(sessions), sessions[:min(3, len(sessions))]}
+	}, "requestable": func(id string) bool { return requestIDs[id] }, "requestTargets": func(rec Recommendation) []string {
 		var ids []string
 		for _, id := range rec.FindingIDs {
 			if requestIDs[id] {

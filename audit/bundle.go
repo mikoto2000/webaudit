@@ -74,6 +74,7 @@ type LogInventory struct {
 }
 
 type InvestigationReport struct {
+	Sessions                 SessionEvidence      `json:"session_evidence"`
 	DecisionSupport          DecisionSupport      `json:"decision_support"`
 	SecondaryInvestigation   SecondaryPlan        `json:"secondary_investigation"`
 	Summary                  InvestigationSummary `json:"summary"`

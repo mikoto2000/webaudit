@@ -576,10 +576,12 @@ func exportRequestEvidence(b *bundleWriter, r *InvestigationReport, c *bundleCap
 			}
 		}
 	}
+	sessions := sessionCollector{}
 	// First pass produces suspicious observations and exact bounded group/finding counters.
 	err := b.csv("suspicious-requests.csv", requestHeaders, func(write func(...string) error) error {
 		return c.spool.scan(func(snapshot RequestSnapshot) error {
 			_, direct, related := matchingDetections(snapshot, groups, index)
+			sessions.observe(snapshot, direct, related)
 			if len(direct) > 0 {
 				r.Evidence.SuspiciousRequests++
 				c.stats.suspicious(snapshot)
@@ -715,6 +717,10 @@ func exportRequestEvidence(b *bundleWriter, r *InvestigationReport, c *bundleCap
 			return nil
 		})
 	})
+	if err != nil {
+		return err
+	}
+	r.Sessions, err = sessions.export(b, c.spool.truncated)
 	if err != nil {
 		return err
 	}
