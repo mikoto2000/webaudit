@@ -159,13 +159,13 @@
     },
     {
       "path": "executive-summary.html",
-      "sha256": "ce2fc0ba415c44d82ee114144bc3936f1c8433ad5a3fb3b01af1c9383fb76d90",
-      "bytes": 24750
+      "sha256": "3d35c39f2ad4eae97eb6a7842d0ddd0b8c9c1c1073ada0bdb228a0b0bf0ef973",
+      "bytes": 24808
     },
     {
       "path": "executive.html",
-      "sha256": "ce2fc0ba415c44d82ee114144bc3936f1c8433ad5a3fb3b01af1c9383fb76d90",
-      "bytes": 24750
+      "sha256": "3d35c39f2ad4eae97eb6a7842d0ddd0b8c9c1c1073ada0bdb228a0b0bf0ef973",
+      "bytes": 24808
     },
     {
       "path": "findings.csv",
@@ -379,8 +379,8 @@
     },
     {
       "path": "templates/executive-summary.html",
-      "sha256": "b65aa001d0e0a86541a0dd4622edff0a579d54d2f4e39099009a1b1ab8bbdda5",
-      "bytes": 23074
+      "sha256": "e15e5f49246765025b9d844a22c5e06978b7c587b7c22157464a282d9723019c",
+      "bytes": 23307
     },
     {
       "path": "templates/report.css",

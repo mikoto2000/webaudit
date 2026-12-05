@@ -1,6 +1,7 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'"><title>幹部向け調査報告</title><link rel="stylesheet" href="report.css"></head><body><header><p>WebAudit 2.2.0 · webaudit/response-rules-2</p><h1>幹部向け調査報告</h1><p> · </p><nav><a href="suspicious-requests.csv">不審アクセスのログ一覧（CSV）</a> · <a href="technical-report.html">技術者向け報告</a> · <a href="index.html">成果物一覧</a></nav></header><main>
 <section aria-labelledby="quick-read"><h2 id="quick-read">まず、ここだけ読んでください</h2>
-<p><a class="download-link" href="suspicious-requests.csv">不審アクセスのログ一覧を開く（CSV）</a></p>
+<p><a class="download-link" href="#risk-overview">優先して確認する事案を見る</a></p>
+<p><a href="suspicious-requests.csv">不審アクセスのログ一覧を開く（CSV）</a></p>
 <h3>1. 何が見つかった？</h3>
 <p>先に確認する必要がある事案があります。 </p>
 <p>追加確認が必要なリスクの種類（02の掲載内容。同じ種類はまとめています）：</p><ul id="quick-risk-list"><li><a href="#RISK-b61d9ee9633faf4aec85f0a99eda5e9a">機密資源の露出</a></li><li><a href="#RISK-58b635c8417c0355e8861941faa7469f">意図しない処理・情報取得</a></li><li><a href="#RISK-bdb8b64146ebcd8f72d81136e9f1af71">探索・不審活動の追加確認</a></li></ul><p>各項目を選ぶと、02の根拠と確認事項へ進めます。被害が確認されたという意味ではありません。</p>
