@@ -246,6 +246,10 @@ func TestReportMaskingDelimiters(t *testing.T) {
 		{"paſſwd=value", "paſſwd=[REDACTED]"},
 		{"Cookie \t: value", "Cookie \t: [REDACTED]"},
 		{"bAsIc\fYQ==", "bAsIc [REDACTED]"},
+		{"Baſic value", "Baſic [REDACTED]"},
+		{"cooKie: value", "cooKie: [REDACTED]"},
+		{"proxy-AUTHORIZATION: Bearer value", "proxy-AUTHORIZATION: [REDACTED]"},
+		{"Mozilla/5.0 (X11; Linux x86_64)", "Mozilla/5.0 (X11; Linux x86_64)"},
 		{"BEARER\tvalue", "BEARER [REDACTED]"},
 		{"192.0.2.1", "192.0.2.1"},
 	} {

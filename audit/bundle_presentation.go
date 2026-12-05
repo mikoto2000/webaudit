@@ -301,10 +301,19 @@ func maskReportString(s string) string {
 	if strings.Contains(s, "=") {
 		s = secretPair.ReplaceAllString(s, `${1}[REDACTED]`)
 	}
-	if strings.Contains(s, ":") {
+	header := strings.Contains(s, ":")
+	bearer := strings.ContainsAny(s, "Bb") && strings.ContainsAny(s, " \t\r\n\f")
+	if !header && !bearer {
+		return s
+	}
+	// ASCII keyword checks can skip the common timestamp, URL, and log fields.
+	// Let RE2 check Unicode inputs with its own case-folding semantics.
+	folded := patternInput(s)
+	if header && (folded == "" || strings.Contains(folded, "cookie") || strings.Contains(folded, "authorization")) {
 		s = secretHeader.ReplaceAllString(s, `${1}[REDACTED]`)
 	}
-	if strings.ContainsAny(s, "Bb") && strings.ContainsAny(s, " \t\r\n\f") {
+	// Header replacement inserts a marker and cannot introduce either keyword.
+	if bearer && (folded == "" || strings.Contains(folded, "bearer") || strings.Contains(folded, "basic")) {
 		s = secretBearer.ReplaceAllString(s, `${1} [REDACTED]`)
 	}
 	return s
