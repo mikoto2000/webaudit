@@ -1,6 +1,6 @@
 # WebAudit
 
-**[出力レポート例を見る（GitHub Pages）](https://mikoto2000.github.io/webaudit/)** · [日本語の資料一覧](https://mikoto2000.github.io/webaudit/investigation-ja/) · [English examples](https://mikoto2000.github.io/webaudit/investigation-en/)
+**[報告書一式の出力例を見る（日本語）](https://mikoto2000.github.io/webaudit/investigation-ja/)** · [English example](https://mikoto2000.github.io/webaudit/investigation-en/)
 
 Apache HTTP Server / Nginx のログから、不審なアクセスと関連する事案を見つけ、攻撃の成否の推定や追加調査事項を確認するためのオフラインCLIです。
 
@@ -42,34 +42,34 @@ GeoIP / ASNデータベースの初回導入と更新は[GeoIPデータベース
 **Windows（PowerShell）**
 
 ```powershell
-.\webaudit-windows-amd64.exe .\access.log -o .\report.html
+.\webaudit-windows-amd64.exe .\access.log --report-dir .\report
 ```
 
 **Linux**
 
 ```sh
 chmod +x ./webaudit-linux-amd64
-./webaudit-linux-amd64 ./access.log -o ./report.html
+./webaudit-linux-amd64 ./access.log --report-dir ./report
 ```
 
 **macOS（Apple Silicon）**
 
 ```sh
 chmod +x ./webaudit-darwin-arm64
-./webaudit-darwin-arm64 ./access.log -o ./report.html
+./webaudit-darwin-arm64 ./access.log --report-dir ./report
 ```
 
 Windows / LinuxのARM64環境では、例のファイル名の `amd64` を `arm64` に置き換えてください。Intel Macでは `webaudit-darwin-amd64` を使います。
 
-元のログは変更しません。`-o ./output/nested/report.html` のように指定すると、不足する親フォルダーを保存時に自動作成します。`report.html` がすでにある場合は上書きせず終了するため、別の出力名を指定してください。
+この例では、WebAudit が `report` フォルダーを作成し、報告書一式を保存します。出力先には既存の親フォルダーの下で未使用の名前を指定してください。`report` がすでにある場合は、空でも別の名前を使います。
 
-手元にログがない場合は、[サンプルログ](examples/sample.log)を保存して入力に指定できます。リポジトリを取得済みの場合は `examples/sample.log` を指定してください。[生成済みのサンプルHTML](examples/sample-report.html)も保存してブラウザーで開けます。いずれも合成データによるデモです。
+手元にログがない場合は、上のコマンドの `access.log` を合成データのサンプルログのパスに置き換えて試せます。リポジトリを取得済みの場合は `examples/sample.log` を指定してください。[サンプルログ](examples/sample.log)
 
 ### 3. 結果を確認する
 
-端末には解析件数・上位5事案・警告が表示されます。端末の調査案内は日本語です。`--lang en` は単一HTMLの表示を英語に切り替える指定で、端末要約には適用されません。生成された `report.html` をブラウザーで開くと、保持された事案の証拠や判定理由を確認できます。HTMLは一式の `technical-report.html` と同じ技術者向けレポートです。画面操作用スクリプトとリンク先のCSV・JSON等を内蔵し、1ファイルでオフライン閲覧できます。資料リンクは内蔵ファイルの保存に使います。外部画像・CDN・外部スクリプトは使いません。単一HTMLも既定で機密値をマスクし、`--include-sensitive-evidence` で明示的に解除できます。生成には一時ディレクトリを使用し、終了時に削除します。HTMLの埋め込み後も `--max-report-bytes` の上限を適用します。
+**`report/index.html` をブラウザーで開きます。** 幹部向けレポートでは調査結果と次の対応を、技術者向けレポートでは事案ごとの証拠と判定理由を確認できます。別の端末で閲覧するときは、リンク先の資料も含めて `report` フォルダーごとコピーしてください。
 
-まず次の順に確認してください。
+端末には解析件数・上位5事案・警告が表示されます。詳しく調べるときは、技術者向けレポートを次の順に確認してください。
 
 1. **解析の状態と警告**：第2章の警告や解析不完全の表示がある場合は、読み込めなかったログや解析上限を確認します。`--verbose` を付けるとファイル別の診断も得られます。
 2. **不審な事案と証拠**：送信元IP、技法、観測数、元ファイル・行番号を確認し、必要に応じて元ログを調べます。
@@ -122,10 +122,8 @@ Hookは指定時だけ、同じOSユーザーで実行します。
 HTMLレポートは既定で日本語です。`--lang ja` / `--lang en` で、見出し・成否判定名・判定理由・不足情報・攻撃別の確認案内・警告・GeoIPの説明など、WebAuditが表示する文言を切り替えられます。
 
 ```sh
-webaudit access.log -o report-ja.html             # 既定は日本語
-webaudit access.log --lang ja -o report-ja2.html   # 日本語を明示
-webaudit access.log --lang en -o report-en.html    # 英語
-webaudit access.log --format html --lang en       # 英語HTMLを標準出力へ
+webaudit access.log --report-dir report-ja             # 既定は日本語
+webaudit access.log --report-dir report-en --lang en   # 英語
 ```
 
 指定できる値は小文字の`ja`と`en`だけです。それ以外や空の値は、解析・ファイル作成前に引数エラー（終了コード2）になります。単一HTMLでは画面と内蔵資料の説明文に`--lang`を適用し、端末の要約・ヘルプ・JSON・CSVの内容は変更しません。報告書一式では共通モデルの説明文にも適用します。JSON・CSVのキーや判定コードも維持します。
@@ -138,16 +136,16 @@ webaudit access.log --format html --lang en       # 英語HTMLを標準出力へ
 webaudit access.log
 ```
 
-`-o` を省略すると、ファイルを作成せず要約と上位5事案を表示します。
+入力だけを指定すると、端末に要約と上位5事案を表示します。
 
 ### フォルダーやローテーション済みログをまとめて調べる
 
 ```sh
-# フォルダーを再帰的に解析し、HTMLに保存する
-webaudit ./logs/ -o report.html
+# フォルダーを再帰的に解析し、報告書一式を保存する
+webaudit ./logs/ --report-dir logs-report
 
 # 複数ファイルをまとめて解析する（gzipは展開不要）
-webaudit access.log access.log.1.gz -o rotated-report.html
+webaudit access.log access.log.1.gz --report-dir rotated-report
 ```
 
 フォルダー指定では `.log`, `.log.N`, `.gz`, `access`, `access.N` を選びます。それ以外の名前はファイルを直接指定してください。
@@ -156,7 +154,9 @@ webaudit access.log access.log.1.gz -o rotated-report.html
 
 同一内容のアクセスも実際の観測として数えます。内容が完全一致する重複ファイルだけを除外したい場合は`--dedup-files`を明示してください。同じファイルパスを重ねて指定した場合は一度だけ読みます。
 
-### JSON / CSVに保存する
+### 単一のHTML / JSON / CSVに保存する
+
+`-o` でHTMLファイルを指定すると、技術者向けレポートとリンク先のCSV・JSON等を1ファイルにまとめてオフラインで閲覧できます。資料リンクから内蔵ファイルを保存できます。機密値は既定でマスクし、`--include-sensitive-evidence` で解除できます。生成に使う一時ディレクトリは終了時に削除し、資料の埋め込み後も `--max-report-bytes` の上限を適用します。
 
 ```sh
 # 別のツールで処理するためのJSON
@@ -187,7 +187,7 @@ webaudit access.log --format json
 追加フィールドは未対応の末尾情報として原文を保持し、XFFなどの意味を推測しません。任意のLogFormatには `--log-regex` でGoの名前付きグループを指定します。必須は `ip`, `time`, `target`。任意で `method`, `protocol`, `status`, `bytes`, `ua`, `referer`, `host` を指定できます。時刻はApache形式またはRFC3339です。
 
 ```sh
-webaudit custom.log --log-regex '^(?P<ip>\S+) (?P<time>\S+) (?P<target>\S+)$'
+webaudit custom.log --log-regex '^(?P<ip>\S+) (?P<time>\S+) (?P<target>\S+)$' --report-dir custom-report
 ```
 
 X-Forwarded-Forを実クライアントIPとして採用しません。記録された接続元がプロキシの場合、利用者の特定はできません。ホスト名だけのクライアント欄、必須IP・時刻がない行、任意のWAF形式は解析対象外です。壊れたHTTP要求は生の要求欄を保持し、正常なmethod/URL/protocolを捏造しません。
@@ -199,7 +199,7 @@ LB配下では、Apache／Nginx側で信頼するLBから実クライアントIP
 まず `--verbose` を付けて、ファイルごとの解析件数とエラーを確認してください。
 
 ```sh
-webaudit ./logs/ --verbose
+webaudit ./logs/ --verbose --report-dir diagnostic-report
 ```
 
 | 状況 | 確認すること |
@@ -207,7 +207,7 @@ webaudit ./logs/ --verbose
 | フォルダー内のログが選ばれない | 対象の拡張子・名前かを確認する。対象外の名前ならファイルを直接指定する |
 | `Unparsed` がある | 対応するログ形式か、必須のIP・時刻が含まれるかを確認する。カスタム形式には `--log-regex` を使う |
 | `Analysis partial` が出る | `Warnings` とファイル別診断を確認する。入力エラーのほか、解析上限や互換検出での時刻順序の影響も確認する |
-| 出力ファイルを作成できない | 出力先に書き込み権限があるか、親パスにファイルがないか、同名のファイルがないかを確認する。不足する親フォルダーは自動作成する |
+| 出力先を作成できない | 出力先の名前が未使用か、親フォルダーに書き込み権限があるかを確認する。`--report-dir` では親フォルダーを事前に用意する。`-o` では不足する親フォルダーを自動作成する |
 
 終了コードは以下のとおりです。検知があるだけでは異常終了になりません。
 
@@ -223,7 +223,7 @@ webaudit ./logs/ --verbose
 
 ```sh
 webaudit geoip download
-webaudit access.log -o report.html
+webaudit access.log --report-dir geoip-report
 webaudit geoip update
 webaudit geoip status
 ```
@@ -231,7 +231,7 @@ webaudit geoip status
 手持ちのDBを使う場合は個別に指定できます。
 
 ```sh
-webaudit access.log --geoip-country ./country.mmdb --geoip-asn ./asn.mmdb
+webaudit access.log --geoip-country ./country.mmdb --geoip-asn ./asn.mmdb --report-dir geoip-local-report
 ```
 
 初回は`webaudit geoip download`だけでDB-IP LiteのCountry / ASNを取得できます。更新は`webaudit geoip update`、確認は`webaudit geoip status`です。updateは未導入なら初回取得します。管理者権限は不要です。DBは実行ファイルに同梱せず、解析中のダウンロード・外部API・DNS検索はありません。
@@ -258,8 +258,9 @@ LRUはヒット・未収録結果ともIP単位で最大`--max-keys`件。リク
 
 | オプション | 既定値・動作 |
 |---|---|
-| `-o PATH` | 明示指定時だけ新規レポート作成。既存パスは拒否 |
-| `--format html/json/csv` | 未指定なら要約（`-o` 使用時はHTML） |
+| `--report-dir DIR` | 新規フォルダーに報告書一式を保存。閲覧は `index.html` から |
+| `-o PATH` | 単一ファイルに保存。既存パスは拒否 |
+| `--format html/json/csv` | 単一ファイルまたは標準出力の形式を指定（`-o` 使用時の既定はHTML） |
 | `--verbose` | ファイル別診断 |
 | `--no-progress` | 対話端末での進捗表示を抑止 |
 | `--log-regex REGEX` | 明示的なカスタム形式 |
@@ -278,7 +279,7 @@ LRUはヒット・未収録結果ともIP単位で最大`--max-keys`件。リク
 gzipの圧縮後サイズが小さくても、展開と各行の解析には時間がかかります。バッチ解析の `--max-file-bytes` は非圧縮入力にも適用されるファイルごとの読み取り上限で、既定の8 GiBは処理時間や入力全体の総量を制限しません。通常のログが展開後256 MiB以内なら、余裕を取った512 MiB（536870912 bytes）から設定を始め、想定する最大ログサイズに合わせて調整してください。
 
 ```sh
-webaudit access.log.gz --max-file-bytes 536870912
+webaudit access.log.gz --max-file-bytes 536870912 --report-dir limited-report
 ```
 
 上限を超えたファイルは途中で打ち切り、警告・部分解析状態・終了コード1を返します。残りの内容は解析されないため、その結果を全件解析として扱わず、ログを分割するか、必要な資源を確保して上限を上げて再実行してください。
