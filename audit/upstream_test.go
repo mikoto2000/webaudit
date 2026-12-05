@@ -111,6 +111,8 @@ func TestAuraPythonCaseSemantics(t *testing.T) {
 	}
 }
 func TestSourceCaseAndMalformedRequestBoundaries(t *testing.T) {
+	u := NewUpstream(Options{})
+	sourceMatch := func(r SourceRule, e Event) bool { return u.sourceMatchView(r, e, makeSourceView(e)) }
 	rule := func(id string) SourceRule {
 		for _, r := range sourceRules {
 			if r.ID == id {
@@ -144,6 +146,41 @@ func TestSourceCaseAndMalformedRequestBoundaries(t *testing.T) {
 		t.Fatal("nonnumeric source protocol belongs to raw request", err)
 	}
 }
+func TestTechnologyTagPrecedence(t *testing.T) {
+	tags := technologyLookup{exact: map[string]string{}}
+	for _, p := range []technologyPattern{
+		{"regex", "^/r", "regex-first"}, {"regex", "r", "regex-second"},
+		{"contains", "/later", "later"}, {"contains", "/route", "first"},
+		{"contains", "/route/", "same-position"}, {"equals", "/route", "old"},
+		{"equals", "/route", "exact"},
+	} {
+		tags.add(p)
+	}
+	for uri, want := range map[string]string{
+		"/route": "exact", "/route/later": "first", "/r": "regex-first", "/x": "",
+	} {
+		if got := tags.tag(uri); got != want {
+			t.Errorf("tag(%q) = %q, want %q", uri, got, want)
+		}
+	}
+}
+
+func TestBadUserAgentCachePreservesMatches(t *testing.T) {
+	u := NewUpstream(Options{})
+	agents := []string{"Mozilla/5.0", "404checker", strings.Repeat("x", 4096) + " 404checker"}
+	for i := 0; i < 130; i++ {
+		for _, ua := range append(agents, strconv.Itoa(i)) {
+			want := matchPatterns(dataPatterns["bad_user_agents.regex.txt"], ua)
+			if u.badUserAgent(ua) != want {
+				t.Fatalf("cached match differs for agent of length %d", len(ua))
+			}
+		}
+		if _, ok := u.badUserAgents[agents[2]]; ok || len(u.badUserAgents) > 64 {
+			t.Fatal("user-agent cache exceeded retention bounds")
+		}
+	}
+}
+
 func TestHubSourceGolden(t *testing.T) {
 	cases, actualTotal, expectedTotal, metadataChecks := 0, 0, 0, 0
 	var rows []struct {

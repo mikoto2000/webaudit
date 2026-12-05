@@ -1,9 +1,49 @@
 package audit
 
 import (
+	"flag"
 	"fmt"
+	"os"
+	"path/filepath"
 	"testing"
 )
+
+var benchmarkLog = flag.String("bench-log", "", "Absolute input log path for BenchmarkLogFile")
+
+func BenchmarkLogFile(b *testing.B) {
+	if *benchmarkLog == "" {
+		b.Skip("supply -bench-log to profile an input file")
+	}
+	if _, err := os.Stat(*benchmarkLog); err != nil {
+		b.Fatal(err)
+	}
+	paths := []string{*benchmarkLog}
+	b.Run("analysis", func(b *testing.B) {
+		for b.Loop() {
+			r := Analyze(paths, Options{})
+			if r.Parsed == 0 {
+				b.Fatalf("no parsed requests: %v", r.Warnings)
+			}
+		}
+	})
+	b.Run("bundle", func(b *testing.B) {
+		target := filepath.Join(b.TempDir(), "report")
+		for b.Loop() {
+			r, err := GenerateBundle(paths, target, Options{}, BundleOptions{})
+			if err != nil {
+				b.Fatal(err)
+			}
+			if r.Analysis.Parsed == 0 {
+				b.Fatalf("no parsed requests: %v", r.Analysis.Warnings)
+			}
+			b.StopTimer()
+			if err := os.RemoveAll(target); err != nil {
+				b.Fatal(err)
+			}
+			b.StartTimer()
+		}
+	})
+}
 
 // Isolate final aggregation from per-request parsing and online baselines.
 func BenchmarkAnalysisFinishPeers(b *testing.B) {

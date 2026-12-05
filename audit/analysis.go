@@ -3,6 +3,7 @@ package audit
 import (
 	"fmt"
 	"math"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -253,10 +254,18 @@ func (a *Analysis) sizeOutlier(v float64, base []float64, floor, ratio float64) 
 	if len(base) < 20 {
 		return false
 	}
+	// The median is at least the smallest prior size. Most responses cannot
+	// clear the absolute effect floor, regardless of the median or MAD.
+	if v <= slices.Min(base)+floor {
+		return false
+	}
 	x := a.scratch[:len(base)]
 	copy(x, base)
 	sort.Float64s(x)
 	m := sortedMedian(x)
+	if v <= m+floor || v <= m*ratio {
+		return false
+	}
 	for i, value := range base {
 		x[i] = math.Abs(value - m)
 	}

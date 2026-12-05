@@ -61,6 +61,7 @@ type upstreamBucket struct {
 	bundleID    string
 }
 type Upstream struct {
+	badUserAgents map[string]bool
 	evidence      *upstreamEvidence
 	observed      int64
 	o             Options
@@ -147,14 +148,19 @@ func init() {
 			upperSourceLists[name] = append(upperSourceLists[name], strings.ToUpper(value))
 		}
 	}
-	for _, name := range []string{"technology_probing.json", "trendy_cves_uris.json"} {
-		for _, line := range sourceLists[name] {
-			var row map[string]string
-			if json.Unmarshal([]byte(line), &row) != nil {
-				panic("invalid embedded lookup entry")
-			}
-			sourceLookups[name] = append(sourceLookups[name], row)
+	for _, line := range sourceLists["technology_probing.json"] {
+		var p technologyPattern
+		if err := json.Unmarshal([]byte(line), &p); err != nil {
+			panic(err)
 		}
+		technologyTags.add(p)
+	}
+	for _, line := range sourceLists["trendy_cves_uris.json"] {
+		var p cveProbe
+		if err := json.Unmarshal([]byte(line), &p); err != nil {
+			panic(err)
+		}
+		cveProbes = append(cveProbes, p)
 	}
 	for _, name := range []string{"bad_user_agents.regex.txt", "thinkphp_cve_2018-20062.txt"} {
 		for _, p := range sourceLists[name] {
@@ -274,7 +280,7 @@ func (u *Upstream) Observe(e Event) {
 	u.observeAura(e)
 	v := makeSourceView(e)
 	for _, r := range sourceRules {
-		if !r.Supported || !sourceMatchView(r, e, v) {
+		if !r.Supported || !u.sourceMatchView(r, e, v) {
 			continue
 		}
 		u.o.bundle.ruleHit("hub", r.ID)
@@ -347,14 +353,11 @@ func (u *Upstream) Observe(e Event) {
 				alert.ID = b.bundleID
 				u.evidence.attach(&alert, b.samples)
 				if r.ID == "crowdsecurity/http-technology-probing" {
-					alert.Metadata = map[string]string{"target_technology": lookupTag("technology_probing.json", v.full)}
+					alert.Metadata = map[string]string{"target_technology": technologyTags.tag(v.full)}
 				}
 				if r.ID == "crowdsecurity/http-cve-probing" {
-					for _, row := range sourceLookups["trendy_cves_uris.json"] {
-						if strings.Contains(v.full, row["uri"]) {
-							alert.Metadata = map[string]string{"cve": row["cve"]}
-							break
-						}
+					if cve, ok := matchingCVE(v.full); ok {
+						alert.Metadata = map[string]string{"cve": cve}
 					}
 				}
 				u.alerts = append(u.alerts, alert)

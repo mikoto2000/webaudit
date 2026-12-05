@@ -1,0 +1,497 @@
+{
+  "dataset": {
+    "title": "Kyoushi Log Data Set / Scenario 1",
+    "url": "https://zenodo.org/records/5779411",
+    "archive_member": "gather/intranet_server/logs/apache2/intranet.company.cyberrange.at-access.log.4"
+  },
+  "environment": {
+    "os": "Windows 10.0.26300",
+    "cpu": "Intel Core i9-12900",
+    "go": "go1.27.4 windows/amd64",
+    "cgo_enabled": false,
+    "build": "go build -trimpath -buildvcs=false ./cmd/webaudit"
+  },
+  "baseline_commit": "4797efde4ac76a4b42719dc87165f5246d6fd114",
+  "binary_sha256": {
+    "before": "308a773f447efdf4890618ab9fb334855da38354ef5db0b0f367999688da7a22",
+    "after": "a56362492fb072c156f328c88a1120207706fd1d3498e1b2557766b13f83c8cc"
+  },
+  "measurement": {
+    "instrument": "tools/measure-report-cli.py",
+    "scope": "CLI start through exit; CSV row counts and hashes checked after timing",
+    "repetitions_per_build": 2,
+    "order": [
+      "before",
+      "after",
+      "after",
+      "before"
+    ],
+    "statistic": "arithmetic mean per build",
+    "options": "default console summary or --report-dir only",
+    "profiling": false,
+    "os_cache_controlled": false
+  },
+  "cases": [
+    {
+      "input": "full",
+      "mode": "analysis",
+      "input_sha256": "e324866358022952b825fcc7a60dd0d0f42a3fce3bef95c9d60fc3e2cc19fbc6",
+      "input_bytes": 66272659,
+      "parsed": 408477,
+      "unparsed": 0,
+      "exit_code": 1,
+      "mean_seconds": {
+        "before": 42.914,
+        "after": 20.2265
+      },
+      "speedup": 2.1217,
+      "time_reduction_percent": 52.87,
+      "runs": [
+        {
+          "iteration": 1,
+          "build": "before",
+          "seconds": 45.109,
+          "peak_rss_bytes": 83795968,
+          "bundle_bytes": 0,
+          "first_seen_seconds": {}
+        },
+        {
+          "iteration": 1,
+          "build": "after",
+          "seconds": 20.734,
+          "peak_rss_bytes": 83222528,
+          "bundle_bytes": 0,
+          "first_seen_seconds": {}
+        },
+        {
+          "iteration": 2,
+          "build": "after",
+          "seconds": 19.719,
+          "peak_rss_bytes": 37744640,
+          "bundle_bytes": 0,
+          "first_seen_seconds": {}
+        },
+        {
+          "iteration": 2,
+          "build": "before",
+          "seconds": 40.719,
+          "peak_rss_bytes": 38227968,
+          "bundle_bytes": 0,
+          "first_seen_seconds": {}
+        }
+      ],
+      "console_outputs_identical": false,
+      "console_sha256": [
+        "1ca4f6a2c17fca8790302452a868d8b490e5232e81832f02ee59e485fe52cf7b",
+        "7e28a4327f1ccc14e1bd17119b1208e80674b3c66305b5d99bd9496d71dafcf7",
+        "82e30259e8fec397ae66c1977d8c2319c0c699aff6442b95629f3058181543cc"
+      ],
+      "console_identical_except_warning_order": true
+    },
+    {
+      "input": "full",
+      "mode": "bundle",
+      "input_sha256": "e324866358022952b825fcc7a60dd0d0f42a3fce3bef95c9d60fc3e2cc19fbc6",
+      "input_bytes": 66272659,
+      "parsed": 408477,
+      "unparsed": 0,
+      "exit_code": 1,
+      "mean_seconds": {
+        "before": 235.648,
+        "after": 65.156
+      },
+      "speedup": 3.6167,
+      "time_reduction_percent": 72.35,
+      "runs": [
+        {
+          "iteration": 1,
+          "build": "before",
+          "seconds": 235.546,
+          "peak_rss_bytes": 115290112,
+          "bundle_bytes": 1073720613,
+          "first_seen_seconds": {
+            "suspicious-requests.csv": 51.468,
+            "related-requests.csv": 87.875,
+            "detections.csv": 230.89,
+            "report.json": 234.328,
+            "technical-report.html": 234.734
+          }
+        },
+        {
+          "iteration": 1,
+          "build": "after",
+          "seconds": 65.594,
+          "peak_rss_bytes": 114806784,
+          "bundle_bytes": 1073720613,
+          "first_seen_seconds": {
+            "suspicious-requests.csv": 30.25,
+            "related-requests.csv": 40.578,
+            "detections.csv": 61.344,
+            "report.json": 64.485,
+            "technical-report.html": 64.797
+          }
+        },
+        {
+          "iteration": 2,
+          "build": "after",
+          "seconds": 64.718,
+          "peak_rss_bytes": 110555136,
+          "bundle_bytes": 1073720608,
+          "first_seen_seconds": {
+            "suspicious-requests.csv": 28.875,
+            "related-requests.csv": 39.703,
+            "detections.csv": 60.453,
+            "report.json": 63.609,
+            "technical-report.html": 63.906
+          }
+        },
+        {
+          "iteration": 2,
+          "build": "before",
+          "seconds": 235.75,
+          "peak_rss_bytes": 114688000,
+          "bundle_bytes": 1073720613,
+          "first_seen_seconds": {
+            "suspicious-requests.csv": 56.609,
+            "related-requests.csv": 92.297,
+            "detections.csv": 231.922,
+            "report.json": 234.843,
+            "technical-report.html": 235.047
+          }
+        }
+      ],
+      "report_complete": false,
+      "output_limited": true,
+      "csv_count": 53,
+      "truncated_csv_count": 8,
+      "artifacts_listed": 257,
+      "geoip_status": null,
+      "findings": 74,
+      "suspicious_requests": {
+        "eligible": 52064,
+        "written": 52064
+      },
+      "related_requests": {
+        "eligible": 406404,
+        "written": 301162
+      },
+      "csv_files_identical": true,
+      "csv_set_sha256": [
+        "a4234b88b718768f8e451e225af46112a9c8028336de4cb1c042ed25f91e190e"
+      ],
+      "csv_coverage_identical": true,
+      "report_json_identical_except_run_times": false,
+      "report_json_sha256_except_run_times": [
+        "8c526fa5081c01c334ab26431c858db18b72afa132b9239b324cb2bcf68c368b",
+        "7b4d3a358bf7f6ca5485d17cbb6779a0ed12107ba2dfc44c171a3c3d71408665",
+        "dfee51bee62c729d1d649fc2df8c8a1568147ac7cf154ff7023859123e1f277a",
+        "2b1200b61adcc1d0508551cd2a3cf08d5abb1d7b87e9e0da1944e0fbfd19884e"
+      ],
+      "report_json_identical_except_run_times_and_warning_order": true
+    },
+    {
+      "input": "tail-40000",
+      "mode": "analysis",
+      "input_sha256": "893c0373821f60f270d601f5b364e14f86924360226f7c56cc26ad93c4e7fa49",
+      "input_bytes": 7029481,
+      "parsed": 40000,
+      "unparsed": 0,
+      "exit_code": 1,
+      "mean_seconds": {
+        "before": 5.0155,
+        "after": 2.6875
+      },
+      "speedup": 1.8662,
+      "time_reduction_percent": 46.42,
+      "runs": [
+        {
+          "iteration": 1,
+          "build": "before",
+          "seconds": 4.859,
+          "peak_rss_bytes": 34934784,
+          "bundle_bytes": 0,
+          "first_seen_seconds": {}
+        },
+        {
+          "iteration": 1,
+          "build": "after",
+          "seconds": 2.735,
+          "peak_rss_bytes": 34783232,
+          "bundle_bytes": 0,
+          "first_seen_seconds": {}
+        },
+        {
+          "iteration": 2,
+          "build": "after",
+          "seconds": 2.64,
+          "peak_rss_bytes": 35352576,
+          "bundle_bytes": 0,
+          "first_seen_seconds": {}
+        },
+        {
+          "iteration": 2,
+          "build": "before",
+          "seconds": 5.172,
+          "peak_rss_bytes": 34963456,
+          "bundle_bytes": 0,
+          "first_seen_seconds": {}
+        }
+      ],
+      "console_outputs_identical": true,
+      "console_sha256": [
+        "e2ac96c5741dc9fd74642f3ad81bb97229b9a09ffb364819ce4b057f0bbc0d1d"
+      ],
+      "console_identical_except_warning_order": true
+    },
+    {
+      "input": "tail-40000",
+      "mode": "bundle",
+      "input_sha256": "893c0373821f60f270d601f5b364e14f86924360226f7c56cc26ad93c4e7fa49",
+      "input_bytes": 7029481,
+      "parsed": 40000,
+      "unparsed": 0,
+      "exit_code": 1,
+      "mean_seconds": {
+        "before": 29.6325,
+        "after": 8.8205
+      },
+      "speedup": 3.3595,
+      "time_reduction_percent": 70.23,
+      "runs": [
+        {
+          "iteration": 1,
+          "build": "before",
+          "seconds": 30.64,
+          "peak_rss_bytes": 81321984,
+          "bundle_bytes": 144558583,
+          "first_seen_seconds": {
+            "suspicious-requests.csv": 6.406,
+            "related-requests.csv": 10.781,
+            "detections.csv": 29.312,
+            "report.json": 30.437,
+            "technical-report.html": 30.531
+          }
+        },
+        {
+          "iteration": 1,
+          "build": "after",
+          "seconds": 9.219,
+          "peak_rss_bytes": 81514496,
+          "bundle_bytes": 144558583,
+          "first_seen_seconds": {
+            "suspicious-requests.csv": 4.156,
+            "related-requests.csv": 5.578,
+            "detections.csv": 8.516,
+            "report.json": 8.922,
+            "technical-report.html": 9.016
+          }
+        },
+        {
+          "iteration": 2,
+          "build": "after",
+          "seconds": 8.422,
+          "peak_rss_bytes": 83922944,
+          "bundle_bytes": 144558583,
+          "first_seen_seconds": {
+            "suspicious-requests.csv": 4.063,
+            "related-requests.csv": 5.282,
+            "detections.csv": 7.813,
+            "report.json": 8.219,
+            "technical-report.html": 8.313
+          }
+        },
+        {
+          "iteration": 2,
+          "build": "before",
+          "seconds": 28.625,
+          "peak_rss_bytes": 82694144,
+          "bundle_bytes": 144558583,
+          "first_seen_seconds": {
+            "suspicious-requests.csv": 6.281,
+            "related-requests.csv": 10.328,
+            "detections.csv": 27.813,
+            "report.json": 28.422,
+            "technical-report.html": 28.531
+          }
+        }
+      ],
+      "report_complete": false,
+      "output_limited": false,
+      "csv_count": 28,
+      "truncated_csv_count": 0,
+      "artifacts_listed": 85,
+      "geoip_status": null,
+      "findings": 16,
+      "suspicious_requests": {
+        "eligible": 452,
+        "written": 452
+      },
+      "related_requests": {
+        "eligible": 40000,
+        "written": 40000
+      },
+      "csv_files_identical": true,
+      "csv_set_sha256": [
+        "6e759b8950728b02a2d2230c8b53d5f20c62e839bd5bea3c665ee0f6ae61ecdc"
+      ],
+      "csv_coverage_identical": true,
+      "report_json_identical_except_run_times": true,
+      "report_json_sha256_except_run_times": [
+        "a9b9956df1b03e3b1ea1ea46b65eb1761b9b02b71bf8c73256cc32fde0b6d803"
+      ],
+      "report_json_identical_except_run_times_and_warning_order": true
+    },
+    {
+      "input": "tail-4000",
+      "mode": "analysis",
+      "input_sha256": "83fd67ec85fb7132e1de8f1fafba396002205dffaea6832692d0f32f02cc8f47",
+      "input_bytes": 731121,
+      "parsed": 4000,
+      "unparsed": 0,
+      "exit_code": 1,
+      "mean_seconds": {
+        "before": 0.719,
+        "after": 0.508
+      },
+      "speedup": 1.4154,
+      "time_reduction_percent": 29.35,
+      "runs": [
+        {
+          "iteration": 1,
+          "build": "before",
+          "seconds": 0.719,
+          "peak_rss_bytes": 29995008,
+          "bundle_bytes": 0,
+          "first_seen_seconds": {}
+        },
+        {
+          "iteration": 1,
+          "build": "after",
+          "seconds": 0.5,
+          "peak_rss_bytes": 29327360,
+          "bundle_bytes": 0,
+          "first_seen_seconds": {}
+        },
+        {
+          "iteration": 2,
+          "build": "after",
+          "seconds": 0.516,
+          "peak_rss_bytes": 29044736,
+          "bundle_bytes": 0,
+          "first_seen_seconds": {}
+        },
+        {
+          "iteration": 2,
+          "build": "before",
+          "seconds": 0.719,
+          "peak_rss_bytes": 29310976,
+          "bundle_bytes": 0,
+          "first_seen_seconds": {}
+        }
+      ],
+      "console_outputs_identical": true,
+      "console_sha256": [
+        "e3ce9f715cfe81c1d34065bb4921d32415d8bab2aede86219245f21c72fe3ce8"
+      ],
+      "console_identical_except_warning_order": true
+    },
+    {
+      "input": "tail-4000",
+      "mode": "bundle",
+      "input_sha256": "83fd67ec85fb7132e1de8f1fafba396002205dffaea6832692d0f32f02cc8f47",
+      "input_bytes": 731121,
+      "parsed": 4000,
+      "unparsed": 0,
+      "exit_code": 1,
+      "mean_seconds": {
+        "before": 2.906,
+        "after": 1.1565
+      },
+      "speedup": 2.5128,
+      "time_reduction_percent": 60.2,
+      "runs": [
+        {
+          "iteration": 1,
+          "build": "before",
+          "seconds": 3.015,
+          "peak_rss_bytes": 66793472,
+          "bundle_bytes": 17693359,
+          "first_seen_seconds": {
+            "suspicious-requests.csv": 0.89,
+            "related-requests.csv": 1.296,
+            "detections.csv": 2.5,
+            "report.json": 2.906,
+            "technical-report.html": 2.906
+          }
+        },
+        {
+          "iteration": 1,
+          "build": "after",
+          "seconds": 1.157,
+          "peak_rss_bytes": 60751872,
+          "bundle_bytes": 17693359,
+          "first_seen_seconds": {
+            "suspicious-requests.csv": 0.547,
+            "related-requests.csv": 0.657,
+            "detections.csv": 0.86,
+            "report.json": 1.063,
+            "technical-report.html": 1.063
+          }
+        },
+        {
+          "iteration": 2,
+          "build": "after",
+          "seconds": 1.156,
+          "peak_rss_bytes": 55287808,
+          "bundle_bytes": 17693359,
+          "first_seen_seconds": {
+            "suspicious-requests.csv": 0.547,
+            "related-requests.csv": 0.656,
+            "detections.csv": 0.859,
+            "report.json": 1.062,
+            "technical-report.html": 1.062
+          }
+        },
+        {
+          "iteration": 2,
+          "build": "before",
+          "seconds": 2.797,
+          "peak_rss_bytes": 59396096,
+          "bundle_bytes": 17693359,
+          "first_seen_seconds": {
+            "suspicious-requests.csv": 0.766,
+            "related-requests.csv": 1.172,
+            "detections.csv": 2.281,
+            "report.json": 2.688,
+            "technical-report.html": 2.688
+          }
+        }
+      ],
+      "report_complete": false,
+      "output_limited": false,
+      "csv_count": 28,
+      "truncated_csv_count": 0,
+      "artifacts_listed": 69,
+      "geoip_status": null,
+      "findings": 6,
+      "suspicious_requests": {
+        "eligible": 86,
+        "written": 86
+      },
+      "related_requests": {
+        "eligible": 4000,
+        "written": 4000
+      },
+      "csv_files_identical": true,
+      "csv_set_sha256": [
+        "f9e72271b4b9facc6325af4dfe69615d607a45615573e02e0c1553b5e789b3a5"
+      ],
+      "csv_coverage_identical": true,
+      "report_json_identical_except_run_times": true,
+      "report_json_sha256_except_run_times": [
+        "7c07ddfc964fe5540049c4aa2e60f677ad75334fb76cc7c019296d1b7dc99b27"
+      ],
+      "report_json_identical_except_run_times_and_warning_order": true
+    }
+  ]
+}
