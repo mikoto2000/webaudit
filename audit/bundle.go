@@ -2,7 +2,6 @@ package audit
 
 import (
 	"crypto/sha256"
-	"encoding/csv"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
@@ -74,6 +73,8 @@ type LogInventory struct {
 }
 
 type InvestigationReport struct {
+	OutputLimited            bool                 `json:"output_limited,omitempty"`
+	CSVExports               []CSVExport          `json:"csv_exports,omitempty"`
 	Sessions                 SessionEvidence      `json:"session_evidence"`
 	DecisionSupport          DecisionSupport      `json:"decision_support"`
 	SecondaryInvestigation   SecondaryPlan        `json:"secondary_investigation"`
@@ -107,6 +108,9 @@ type BundleArtifact struct {
 	Bytes  int64  `json:"bytes"`
 }
 type BundleManifest struct {
+	OutputLimited            bool              `json:"output_limited,omitempty"`
+	CompactHTML              bool              `json:"compact_html,omitempty"`
+	CSVExports               []CSVExport       `json:"csv_exports,omitempty"`
 	DecisionRulesVersion     string            `json:"decision_rules_version"`
 	ReportSpecVersion        string            `json:"report_spec_version"`
 	SecondaryTemplateVersion string            `json:"secondary_template_version"`
@@ -195,6 +199,9 @@ func originalFingerprint(p string, limit int64) (*int64, *string, string, string
 }
 
 type bundleWriter struct {
+	measuring   bool
+	measured    []BundleArtifact
+	csvFiles    []*bundleCSVFile
 	maskSecrets bool
 	dir         string
 	limit, used int64
@@ -217,6 +224,15 @@ func (b *bundleWriter) write(name string, fn func(io.Writer) error) error {
 	if filepath.IsAbs(name) || filepath.Clean(name) == ".." || strings.HasPrefix(filepath.Clean(name), ".."+string(filepath.Separator)) {
 		return fmt.Errorf("invalid artifact path")
 	}
+	if b.measuring {
+		var n byteCounter
+		if err := fn(&n); err != nil {
+			return err
+		}
+		b.used += int64(n)
+		b.measured = append(b.measured, sizedArtifact(name, int64(n)))
+		return nil
+	}
 	path := filepath.Join(b.dir, filepath.FromSlash(name))
 	if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
 		return err
@@ -235,31 +251,6 @@ func (b *bundleWriter) write(name string, fn func(io.Writer) error) error {
 }
 func (b *bundleWriter) json(name string, v any) error {
 	return b.write(name, func(w io.Writer) error { e := json.NewEncoder(w); e.SetIndent("", "  "); return e.Encode(v) })
-}
-func (b *bundleWriter) csv(name string, header []string, rows func(func(...string) error) error) error {
-	return b.write(name, func(w io.Writer) error {
-		c := csv.NewWriter(w)
-		write := func(row ...string) error {
-			safe := make([]string, len(row))
-			for i, v := range row {
-				headerName := ""
-				if i < len(header) {
-					headerName = header[i]
-				}
-				v = reportCSVValue(v, headerName, b.maskSecrets)
-				safe[i] = csvSafe(v)
-			}
-			return c.Write(safe)
-		}
-		if err := write(header...); err != nil {
-			return err
-		}
-		if err := rows(write); err != nil {
-			return err
-		}
-		c.Flush()
-		return c.Error()
-	})
 }
 func (b *bundleWriter) artifacts() ([]BundleArtifact, error) {
 	names := append([]string(nil), b.files...)
@@ -592,32 +583,7 @@ func GenerateBundle(paths []string, target string, o Options, b BundleOptions) (
 			return nil, err
 		}
 	}
-	if err = writer.write("diagnostics/execution-log.txt", func(w io.Writer) error {
-		_, err := fmt.Fprintf(w, "WebAudit %s\nStarted: %s\nFinished: %s\nStatus: %s\n", Version, started.Format(time.RFC3339Nano), r.Finished.Format(time.RFC3339Nano), r.Status)
-		for _, warning := range r.Analysis.Warnings {
-			if err != nil {
-				return err
-			}
-			_, err = fmt.Fprintln(w, func() string {
-				v := TerminalSafe(warning)
-				if !b.IncludeSensitiveEvidence {
-					v = maskReportString(v)
-				}
-				return v
-			}())
-		}
-		return err
-	}); err != nil {
-		return nil, err
-	}
-	if err = writer.json("report.json", r); err != nil {
-		return nil, err
-	}
-	if err = writeAudienceReports(writer, r); err != nil {
-		return nil, err
-	}
-	artifacts, err := writer.artifacts()
-	if err != nil {
+	if err = writeAudienceCSVs(writer, r); err != nil {
 		return nil, err
 	}
 	rulesHash, err := rulesFingerprint()
@@ -632,11 +598,11 @@ func GenerateBundle(paths []string, target string, o Options, b BundleOptions) (
 			}
 		}
 	}
-	manifest := BundleManifest{Schema: "webaudit/manifest-1", Version: Version, Build: build, Started: r.Started, Finished: r.Finished, Settings: r.Settings, RulesVersion: RulesVersion, RulesSHA256: rulesHash, GeoIP: r.Analysis.GeoIP, Inputs: r.Inventory, Complete: r.Complete, Warnings: r.Analysis.Warnings, Artifacts: artifacts, ArtifactHashScope: "all listed artifacts; manifest excludes its own hash"}
+	manifest := BundleManifest{Schema: "webaudit/manifest-1", Version: Version, Build: build, Started: r.Started, Finished: r.Finished, Settings: r.Settings, RulesVersion: RulesVersion, RulesSHA256: rulesHash, GeoIP: r.Analysis.GeoIP, Inputs: r.Inventory, Complete: r.Complete, Warnings: r.Analysis.Warnings, ArtifactHashScope: "all listed artifacts; manifest excludes its own hash"}
 	manifest.DecisionRulesVersion = audienceRulesVersion
 	manifest.ReportSpecVersion = "webaudit/report-spec-1"
 	manifest.SecondaryTemplateVersion = secondaryTemplateVersion
-	if err = writer.json("manifest.json", manifest); err != nil {
+	if err = writer.finishReport(r, manifest); err != nil {
 		return nil, err
 	}
 	if err = os.Remove(filepath.Join(target, "INCOMPLETE")); err != nil {
@@ -649,4 +615,32 @@ func bundleTime(t *time.Time) string {
 		return ""
 	}
 	return t.Format(time.RFC3339Nano)
+}
+
+func writeBundleDocuments(writer *bundleWriter, r *InvestigationReport) error {
+	if err := writer.write("diagnostics/execution-log.txt", func(w io.Writer) error {
+		_, err := fmt.Fprintf(w, "WebAudit %s\nStarted: %s\nFinished: %s\nStatus: %s\n", Version, r.Started.Format(time.RFC3339Nano), r.Finished.Format(time.RFC3339Nano), r.Status)
+		for _, warning := range r.Analysis.Warnings {
+			if err != nil {
+				return err
+			}
+			_, err = fmt.Fprintln(w, func() string {
+				v := TerminalSafe(warning)
+				if !r.Metadata.IncludeSensitiveEvidence {
+					v = maskReportString(v)
+				}
+				return v
+			}())
+		}
+		return err
+	}); err != nil {
+		return err
+	}
+	if err := writer.json("report.json", r); err != nil {
+		return err
+	}
+	if err := writeAudienceReports(writer, r); err != nil {
+		return err
+	}
+	return nil
 }

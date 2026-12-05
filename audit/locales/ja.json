@@ -1,4 +1,5 @@
 {
+  "Report output byte limit reached; inspect CSV export coverage in the HTML reports and manifest": "成果物の出力上限に達しました。HTMLとマニフェストでCSVの収録範囲を確認してください。",
   "Analysis limitations": "分析の制限",
   "Input reading results": "入力の読み取り結果",
   "Traffic in the same session": "同じセッションの通信",

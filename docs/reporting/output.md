@@ -53,7 +53,13 @@ Request IDは原本の正規化済みパス由来FILE-IDと元行番号から生
 
 HTMLは事案/独立検出各100件、coverage/rule各1000件、ランキング20–30行、timeline120区間などに制限する。別紙は保持された全件を扱い、全体上限・一時ファイル上限・事案/keys上限による不完全性は隠さない。URI例は8件、各1024bytes、methodは64種類、case timelineは64区間。その他bucket、切詰め、ユニーク数の下限を表示する。
 
-正常終了時にprivate spoolとINCOMPLETE markerを削除する。成果物容量超過等の失敗ではmarkerを残し、完成した報告書として扱わせない。異常終了後の出力も機密資料として扱う。サンプル入力は合成データである。
+`--report-dir` が成果物上限に達すると、各CSVはヘッダーと先頭から収まる連続したレコードまでを保存する。CSVを省略しても解析・集計を最後まで続け、幹部向けHTMLと技術者向けHTMLに「出力上限とCSVの収録範囲」を表示する。終了コードは1で、`manifest.json` に `complete: false`、`output_limited: true` を記録する。
+
+`manifest.json` の `csv_exports` は各CSVのパス、収録したデータ行数（`rows_written`）、出力候補のデータ行数（`rows_total`）、ヘッダーを含むファイルサイズ（`bytes`）、打ち切りの有無（`truncated`）を示す。候補数の範囲には入力・spool・集計の上限が適用される。原本参照を持つCSVには、最後に収録した行の `last_source_file` と `last_source_line` も記録する。収録0件ならヘッダーだけを保存する。
+
+通常のHTMLと付属資料だけでも指定上限に収まらない場合は、読み取り件数とCSVの収録範囲を含む簡易版の両HTMLと索引を生成し、`compact_html: true` を記録する。マニフェストには実際に保存した各成果物のバイト数とSHA-256を記録する。
+
+部分レポートを含め、出力完了時にprivate spoolとINCOMPLETE markerを削除する。CSVヘッダー・簡易HTML・マニフェストも収まらない上限や書き込みエラーで出力を完了できない場合はmarkerを残す。異常終了後の出力も機密資料として扱う。サンプル入力は合成データである。
 
 標準HTML escape、CSV formula guard、JSON serializerを使用し、制御文字/Bidi制御は可視化する。外部script/CDN/imageを使用しない。既定で一般的な秘密query/header/JSON値をマスクする。`--include-sensitive-evidence`は明示的なマスク解除で、制御文字の可視化は解除しない。任意形式の全秘密や個人情報の検出・匿名化は保証せず、IP・調査担当者も匿名化しない。共有前に提出範囲を確認する。元ログは変更しない。
 
