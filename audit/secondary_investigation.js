@@ -25,8 +25,8 @@
  const boxes=[...document.querySelectorAll('input[name="secondary-case"]')];
  const l=(ja,en)=>plan.language==='en'?en:ja;
  function update(){
-  const ids=boxes.filter(b=>b.checked).map(b=>b.value);$('secondary-selection-summary').textContent=l('選択対象：','Selected targets: ')+ids.length+(ids.length?' · '+ids.slice(0,5).join(', ')+(ids.length>5?' …':''):'');$('secondary-materials').replaceChildren();
-  for(const c of plan.cases.filter(c=>ids.includes(c.id))){const p=document.createElement('p');p.textContent=c.id+': '+c.required_materials.join(' / ');$('secondary-materials').appendChild(p);}
+  const ids=boxes.filter(b=>b.checked).map(b=>b.value);$('secondary-selection-summary').textContent=l('選択対象：','Selected targets: ')+ids.length+' / '+boxes.length+(ids.length?' · '+ids.slice(0,5).join(', ')+(ids.length>5?' …':''):'');$('secondary-materials').replaceChildren();
+  for(const c of (plan.cases||[]).filter(c=>ids.includes(c.id))){const p=document.createElement('p');p.textContent=c.id+': '+c.required_materials.join(' / ');$('secondary-materials').appendChild(p);}
   try{$('secondary-prompt').value=render(plan,ids,{primary:$('secondary-primary').value,additional:$('secondary-additional').value,output:$('secondary-output').value});$('secondary-copy').disabled=$('secondary-save').disabled=false;$('secondary-status').textContent=l('依頼文を生成しました。調査・送信は行っていません。','Request generated. No investigation or transmission performed.');}
   catch(e){$('secondary-prompt').value='';$('secondary-copy').disabled=$('secondary-save').disabled=true;$('secondary-status').textContent=e.message;}
  }
@@ -35,7 +35,7 @@
  for(const id of ['secondary-primary','secondary-additional','secondary-output'])$(id).addEventListener('input',update);
  for(const [id,mode] of [['secondary-all','all'],['secondary-priority','priority'],['secondary-none','none']])$(id).onclick=()=>{boxes.forEach(b=>b.checked=mode==='all'||mode==='priority'&&plan.cases.some(c=>c.id===b.value&&c.priority==='high'));clearCaseHash();update();};
  function selectCase(id,setHash){
-  const known=plan.cases.some(c=>c.id===id);boxes.forEach(x=>x.checked=known&&x.value===id);update();
+  const known=(plan.cases||[]).some(c=>c.id===id);boxes.forEach(x=>x.checked=known&&x.value===id);update();
   if(!known){$('secondary-status').textContent=l('不明な対象です。対象一覧から選び直してください。','Unknown target. Select a target from the list.');return;}
   if(setHash)location.hash='request-'+encodeURIComponent(id);$('secondary-investigation').scrollIntoView();
  }
