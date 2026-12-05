@@ -199,6 +199,7 @@ func originalFingerprint(p string, limit int64) (*int64, *string, string, string
 }
 
 type bundleWriter struct {
+	progress    func(string)
 	measuring   bool
 	measured    []BundleArtifact
 	csvFiles    []*bundleCSVFile
@@ -207,6 +208,13 @@ type bundleWriter struct {
 	limit, used int64
 	files       []string
 }
+
+func (b *bundleWriter) stage(name string) {
+	if b.progress != nil {
+		b.progress(name)
+	}
+}
+
 type bundleLimitWriter struct {
 	b *bundleWriter
 	w io.Writer
@@ -475,7 +483,7 @@ func GenerateBundle(paths []string, target string, o Options, b BundleOptions) (
 	if err = marker.Close(); err != nil {
 		return nil, err
 	}
-	writer := &bundleWriter{dir: target, limit: b.MaxOutputBytes, maskSecrets: !b.IncludeSensitiveEvidence}
+	writer := &bundleWriter{dir: target, limit: b.MaxOutputBytes, maskSecrets: !b.IncludeSensitiveEvidence, progress: o.ReportProgress}
 	c := &bundleCapture{o: o, inputs: map[string]*LogInventory{}, rules: analysisRules()}
 	spool, err := newRequestSpool(target, b.MaxSpoolBytes)
 	if err != nil {
@@ -488,6 +496,7 @@ func GenerateBundle(paths []string, target string, o Options, b BundleOptions) (
 	o.RetainUpstreamEvidence = true
 	started := o.Now().UTC()
 	analysis := Analyze(paths, o)
+	writer.stage("Preparing report")
 	for _, warning := range b.Warnings {
 		analysis.AddWarning(warning)
 	}
@@ -522,6 +531,7 @@ func GenerateBundle(paths []string, target string, o Options, b BundleOptions) (
 	}
 	c.stats.finalizeTimeline()
 	buildCoverage(r, c)
+	writer.stage("Writing CSV files")
 	if err = exportRequestEvidence(writer, r, c); err != nil {
 		return nil, err
 	}

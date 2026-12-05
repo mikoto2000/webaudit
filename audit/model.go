@@ -41,8 +41,10 @@ type Options struct {
 	// Progress is called synchronously while streaming input, including skipped or
 	// failed files. Completed files count attempts, not successful analysis.
 	Progress func(InputProgress)
-	bundle   *bundleCapture
-	GeoIP    *GeoIP
+	// ReportProgress announces each stage of bundle generation after input analysis.
+	ReportProgress func(stage string)
+	bundle         *bundleCapture
+	GeoIP          *GeoIP
 
 	ErrorTimezone          string
 	RetainUpstreamEvidence bool

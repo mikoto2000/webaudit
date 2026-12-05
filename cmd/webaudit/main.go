@@ -22,6 +22,11 @@ func run(args []string, out, errout io.Writer) int {
 	if len(args) > 0 && args[0] == "geoip" {
 		return runGeoIP(args[1:], out, errout)
 	}
+	f, ok := errout.(*os.File)
+	return runBatch(args, out, errout, ok && isTerminal(f))
+}
+
+func runBatch(args []string, out, errout io.Writer, terminal bool) int {
 	fs := flag.NewFlagSet("webaudit", flag.ContinueOnError)
 	fs.SetOutput(errout)
 	output := fs.String("o", "", "Write a new report file (default HTML; never overwrite)")
@@ -37,7 +42,8 @@ func run(args []string, out, errout io.Writer) int {
 	fs.Int64Var(&bundle.MaxOutputBytes, "max-report-bytes", 1<<30, "Maximum total report artifact bytes")
 	format := fs.String("format", "", "html, json or csv (default console summary)")
 	language := fs.String("lang", "ja", "Report language: ja or en (default ja; legacy JSON/CSV unchanged)")
-	verbose := fs.Bool("verbose", false, "Show input progress and file-level diagnostics on stderr")
+	verbose := fs.Bool("verbose", false, "Show file-level diagnostics on stderr, including with --no-progress")
+	noProgress := fs.Bool("no-progress", false, "Hide progress (shown by default when stderr is a terminal, including without --verbose)")
 	version := fs.Bool("version", false, "Show version")
 	help := fs.Bool("help", false, "Show help")
 	var o audit.Options
@@ -52,7 +58,7 @@ func run(args []string, out, errout io.Writer) int {
 	fs.IntVar(&o.MaxEvidenceBytes, "max-evidence-bytes", 32<<20, "Maximum retained incident evidence bytes")
 	fs.IntVar(&o.MaxFindings, "max-findings", 2000, "Maximum incidents, signals and source alerts per collection")
 	fs.Usage = func() {
-		fmt.Fprintln(errout, "Usage: webaudit INPUT... [-o REPORT] [--format html|json|csv] [--lang ja|en] [--verbose]\nInputs: files, gzip files, or directories. No output file without -o.\nInvestigation bundle: webaudit INPUT... --report-dir NEW_DIRECTORY [--lang ja|en]\nRealtime monitoring: webaudit watch INPUT... [--help]\nGeoIP management: webaudit geoip download|update|status|rollback")
+		fmt.Fprintln(errout, "Usage: webaudit INPUT... [-o REPORT] [--format html|json|csv] [--lang ja|en] [--verbose] [--no-progress]\nInputs: files, gzip files, or directories. No output file without -o.\nInvestigation bundle: webaudit INPUT... --report-dir NEW_DIRECTORY [--lang ja|en]\nRealtime monitoring: webaudit watch INPUT... [--help]\nGeoIP management: webaudit geoip download|update|status|rollback")
 		fs.PrintDefaults()
 	}
 	ordered, err := interspersed(args, fs)
@@ -141,16 +147,27 @@ func run(args []string, out, errout io.Writer) int {
 	}
 	defer geo.Close()
 	o.GeoIP = geo
-	if *verbose {
+	showProgress := terminal && !*noProgress
+	if showProgress {
 		o.Progress = newInputProgress(errout)
 	}
 	if *reportDir != "" {
 		bundle.Language = *language
 		bundle.Warnings = geoWarnings
+		var stopProgress func()
+		if showProgress {
+			o.ReportProgress, stopProgress = reportStageProgress(errout)
+		}
 		report, err := audit.GenerateBundle(fs.Args(), *reportDir, o, bundle)
+		if stopProgress != nil {
+			stopProgress()
+		}
 		if err != nil {
 			fmt.Fprintln(errout, audit.TerminalSafe(err.Error()))
 			return 1
+		}
+		if *verbose {
+			writeFileDiagnostics(errout, report.Analysis)
 		}
 		if err = audit.WriteReport(out, report.Analysis, "summary"); err != nil {
 			fmt.Fprintln(errout, audit.TerminalSafe(err.Error()))
@@ -195,9 +212,7 @@ func run(args []string, out, errout io.Writer) int {
 		fmt.Fprintln(errout, audit.TerminalSafe(w))
 	}
 	if *verbose {
-		for _, f := range r.Files {
-			fmt.Fprintf(errout, "%s: %d parsed, %d unparsed %s\n", audit.TerminalSafe(f.Path), f.Parsed, f.Unparsed, audit.TerminalSafe(f.Error))
-		}
+		writeFileDiagnostics(errout, r)
 	}
 	if *output != "" {
 		if er := os.MkdirAll(filepath.Dir(*output), 0700); er != nil {
@@ -226,6 +241,12 @@ func run(args []string, out, errout io.Writer) int {
 		return 1
 	}
 	return 0
+}
+
+func writeFileDiagnostics(out io.Writer, r audit.Report) {
+	for _, f := range r.Files {
+		fmt.Fprintf(out, "%s: %d parsed, %d unparsed %s\n", audit.TerminalSafe(f.Path), f.Parsed, f.Unparsed, audit.TerminalSafe(f.Error))
+	}
 }
 
 // f must be a newly created, exclusive output file. A summary failure after this
