@@ -1,9 +1,11 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'"><title>幹部向け調査報告</title><link rel="stylesheet" href="report.css"></head><body><header><p>WebAudit 2.2.0 · webaudit/response-rules-2</p><h1>幹部向け調査報告</h1><p> · </p><nav><a href="suspicious-requests.csv">不審アクセスのログ一覧（CSV）</a> · <a href="technical-report.html">技術者向け報告</a> · <a href="index.html">成果物一覧</a></nav></header><main>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'"><title>幹部向け調査報告</title><link rel="stylesheet" href="report.css"></head><body><header><p>WebAudit 2.3.0 · webaudit/response-rules-2</p><h1>幹部向け調査報告</h1><p> · </p><nav><a href="suspicious-requests.csv">不審アクセスのログ一覧（CSV）</a> · <a href="technical-report.html">技術者向け報告</a> · <a href="index.html">成果物一覧</a></nav></header><main>
 <section aria-labelledby="quick-read"><h2 id="quick-read">まず、ここだけ読んでください</h2>
 <p><a class="download-link" href="#risk-overview">優先して確認する事案を見る</a></p>
 <p><a href="suspicious-requests.csv">不審アクセスのログ一覧を開く（CSV）</a></p>
 <h3>1. 何が見つかった？</h3>
-<p>先に確認する必要がある事案があります。 </p>
+<p>先に確認する必要がある事案があります。</p>
+<dl><dt>入力の読み取り結果</dt><dd>観測 9 行、解析済み 9 行、未解析 0 行、除外 0 行。 <a href="technical-report.html#chapter-2">ファイル別の読み取り結果</a></dd>
+<dt>分析の制限</dt><dd>受領した入力の処理は完了しました。 解析済みの行で不足した項目と行数：参照元（Referer） (9). 判定できる範囲は、記録された項目と検出条件に依存します。 <a href="technical-report.html#run-limitations">今回の診断詳細</a></dd></dl>
 <p>追加確認が必要なリスクの種類（02の掲載内容。同じ種類はまとめています）：</p><ul id="quick-risk-list"><li><a href="#RISK-b61d9ee9633faf4aec85f0a99eda5e9a">機密資源の露出</a></li><li><a href="#RISK-58b635c8417c0355e8861941faa7469f">意図しない処理・情報取得</a></li><li><a href="#RISK-bdb8b64146ebcd8f72d81136e9f1af71">探索・不審活動の追加確認</a></li></ul><p>各項目を選ぶと、02の根拠と確認事項へ進めます。被害が確認されたという意味ではありません。</p>
 <h3>2. 被害は出ている？</h3><p>この報告書だけでは、被害の有無は分かりません。不審なアクセスや「成功の疑い」は、被害が確認されたという意味ではありません。</p>
 <h3>3. 次に何をする？</h3>
