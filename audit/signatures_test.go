@@ -78,3 +78,22 @@ func TestRulesUnique(t *testing.T) {
 		t.Fatal(len(seen))
 	}
 }
+
+func TestIISProbeFromApacheAccessLog(t *testing.T) {
+	event, err := Parse(`192.0.2.8 - - [01/Nov/2026:12:00:00 +0000] "GET /trace.axd HTTP/1.1" 404 0 "-" "Browser"`, "apache-access.log", 17, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	hits, _ := Detect(event)
+	for _, hit := range hits {
+		if hit.ID == "WA-iis_aspnet" {
+			for lang, want := range map[string]string{"en": "IIS deployment unverified", "ja": "IISの稼働は未確認"} {
+				if !strings.Contains((reportTranslator{language: lang}).text(hit.Description), want) {
+					t.Errorf("%s: expected %q", lang, want)
+				}
+			}
+			return
+		}
+	}
+	t.Fatal("IIS probe missing")
+}

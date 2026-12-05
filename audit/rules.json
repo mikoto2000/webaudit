@@ -172,7 +172,7 @@
     "category": "log4shell",
     "severity": "critical",
     "pattern": "\\$\\{(?:jndi:|\\$\\{|lower:|upper:|::-j)",
-    "description": "Log4Shell-style lookup attempt",
+    "description": "Request matches a Log4Shell lookup pattern (Log4j deployment unverified)",
     "field": "url_headers",
     "required": [
       "target"
@@ -184,7 +184,7 @@
     "category": "spring4shell",
     "severity": "critical",
     "pattern": "class\\.(?:module\\.)?classloader|springframework[^&]*classloader",
-    "description": "Spring classloader manipulation attempt",
+    "description": "Request matches a Spring classloader manipulation pattern (Spring deployment unverified)",
     "field": "url",
     "required": [
       "target"
@@ -196,7 +196,7 @@
     "category": "struts_ognl",
     "severity": "critical",
     "pattern": "_memberaccess|ognl\\.|@java\\.lang|#context\\[",
-    "description": "Struts/OGNL payload attempt",
+    "description": "Request matches a Struts/OGNL payload pattern (Struts deployment unverified)",
     "field": "url",
     "required": [
       "target"
@@ -268,7 +268,7 @@
     "category": "cve_probe",
     "severity": "medium",
     "pattern": "/vendor/phpunit/|/phpunit/src/util/php/eval-stdin|/actuator/(?:env|heapdump|gateway)|/wls-wsat/|/remote/fgt_lang\\?",
-    "description": "Selected vulnerable component probe",
+    "description": "Request matches a component probe pattern (installation and vulnerability unverified)",
     "field": "url",
     "required": [
       "target"
@@ -280,7 +280,7 @@
     "category": "iis_aspnet",
     "severity": "medium",
     "pattern": "/(?:trace|elmah)\\.axd|/app_data/|/global\\.asax",
-    "description": "IIS sensitive endpoint probe",
+    "description": "Request matches an IIS endpoint probe pattern (IIS deployment unverified)",
     "field": "url",
     "required": [
       "target"
