@@ -67,6 +67,16 @@ func (r *InvestigationReport) AnalysisScopeSummary() string {
 	if len(fields) > 0 {
 		status += audienceText(lang, " 解析済みの行で不足した項目と行数：", " Fields missing from parsed lines (counts): ") + strings.Join(fields, ", ") + "."
 	}
+	for _, warning := range r.Analysis.Warnings {
+		switch warning {
+		case "Distinct-value limit reached; diversity counts are lower bounds",
+			"Tracked-key limit reached; behavior/statistical coverage is incomplete",
+			"Signal limit reached; findings are incomplete",
+			"Hourly span exceeds bounded baseline; hourly anomalies withheld",
+			"Private request spool byte limit reached; full request export is incomplete":
+			status += " " + tr.text(warning)
+		}
+	}
 	if r.Statistics.Truncated {
 		status += " " + tr.text("Statistics detail limit reached; inspect other buckets, unique-IP quality and truncated labels")
 	}
