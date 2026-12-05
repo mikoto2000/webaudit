@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -30,6 +31,61 @@ type InvestigationSummary struct {
 	OutcomeCounts      map[string]int   `json:"outcome_counts"`
 	CountQuality       string           `json:"count_quality"`
 }
+
+// Reading and analysis describe different parts of the same run. Use observed
+// line counts even when an unreadable file has an unknown number of lines.
+func (r *InvestigationReport) ReadingSummary() string {
+	lang := r.Metadata.Language
+	s := r.Summary
+	text := fmt.Sprintf(audienceText(lang, "観測 %d 行、解析済み %d 行、未解析 %d 行、除外 %d 行。", "Observed %d lines, parsed %d, unparsed %d, excluded %d."), s.TotalLines, s.ParsedLines, s.UnparsedLines, s.ExcludedLines)
+	failures := 0
+	for _, input := range r.Inventory {
+		if input.Error != "" || input.Status == "failed" {
+			failures++
+		}
+	}
+	if failures > 0 {
+		text += fmt.Sprintf(audienceText(lang, " 読み取りに問題があった入力は %d 件です。", " Input files with read errors: %d."), failures)
+	}
+	return text
+}
+
+func (r *InvestigationReport) AnalysisScopeSummary() string {
+	lang := r.Metadata.Language
+	status := audienceText(lang, "受領した入力の処理は完了しました。", "Processing of the supplied input completed.")
+	if !r.Complete {
+		status = audienceText(lang, "今回の処理は一部に限られました。", "Processing was incomplete for this run.")
+	}
+	tr := reportTranslator{language: lang}
+	var fields []string
+	for field, count := range r.Analysis.Missing {
+		if count > 0 {
+			fields = append(fields, fmt.Sprintf("%s (%d)", tr.text(field), count))
+		}
+	}
+	sort.Strings(fields)
+	if len(fields) > 0 {
+		status += audienceText(lang, " 解析済みの行で不足した項目と行数：", " Fields missing from parsed lines (counts): ") + strings.Join(fields, ", ") + "."
+	}
+	for _, warning := range r.Analysis.Warnings {
+		switch warning {
+		case "Distinct-value limit reached; diversity counts are lower bounds",
+			"Tracked-key limit reached; behavior/statistical coverage is incomplete",
+			"Signal limit reached; findings are incomplete",
+			"Hourly span exceeds bounded baseline; hourly anomalies withheld",
+			"Private request spool byte limit reached; full request export is incomplete":
+			status += " " + tr.text(warning)
+		}
+	}
+	if r.Statistics.Truncated {
+		status += " " + tr.text("Statistics detail limit reached; inspect other buckets, unique-IP quality and truncated labels")
+	}
+	if r.RecommendationsTruncated {
+		status += " " + tr.text("Recommendation limit reached; recommendations are incomplete")
+	}
+	return status + audienceText(lang, " 判定できる範囲は、記録された項目と検出条件に依存します。", " Detection coverage depends on the recorded fields and applicable rules.")
+}
+
 type CaseAssessment struct {
 	EvidenceRefs        []EvidenceReference `json:"evidence_refs"`
 	FindingID           string              `json:"finding_id"`
