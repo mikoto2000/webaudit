@@ -187,6 +187,7 @@ func (b *bundleWriter) finishReport(r *InvestigationReport, manifest BundleManif
 		manifest.CSVExports = r.CSVExports
 		// Measure using the real serializers. HTML, prompts and inventory sizes
 		// depend on the run; a fixed reservation cannot guarantee finalization.
+		b.stage("Sizing report documents")
 		measure := &bundleWriter{measuring: true}
 		if err := docs(measure, r); err != nil {
 			return err
@@ -216,9 +217,11 @@ func (b *bundleWriter) finishReport(r *InvestigationReport, manifest BundleManif
 		}
 		// Trimming changes counts, last-source references and serialized lengths.
 	}
+	b.stage("Generating HTML and supporting files")
 	if err := docs(b, r); err != nil {
 		return err
 	}
+	b.stage("Verifying artifacts and writing manifest")
 	artifacts, err := b.artifacts()
 	if err != nil {
 		return err
