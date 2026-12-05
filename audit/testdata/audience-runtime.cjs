@@ -28,20 +28,32 @@ for(const term of ['report-spec.md','templates/','executive-summary.html','techn
 
 // DOM-stub checks: selection, per-case shortcut, copy fallback and download.
 const nodes={};let delegate,hashChange,selected=false,saved=false;
-const boxes=plan.cases.map(c=>({value:c.id,checked:c.priority==='high',addEventListener(){}}));
+const html=fs.readFileSync(process.argv[3]||path.join(dir,'technical-report.html'),'utf8');
+const boxes=[...html.matchAll(/<input type="checkbox" name="secondary-case" value="([^"]+)"[^>]*>/g)].map(m=>({
+ value:m[1],checked:/\bchecked\b/.test(m[0]),addEventListener(_,fn){this.change=fn;}
+}));
+assert.deepEqual(boxes.map(b=>b.value),ids);
 const node=id=>nodes[id]??={value:id==='secondary-primary'?plan.defaults.primary:id==='secondary-additional'?plan.defaults.additional:id==='secondary-output'?plan.defaults.output:'',textContent:'',disabled:false,replaceChildren(){this.children=[];},appendChild(p){(this.children??=[]).push(p);},addEventListener(){},focus(){},select(){selected=true;},scrollIntoView(){}};
 const context=vm.createContext({WebAuditSecondaryPlan:plan,addEventListener(event,fn){if(event==='hashchange')hashChange=fn;},document:{getElementById:node,querySelectorAll:()=>boxes,addEventListener(_,fn){delegate=fn;},createElement(){return {textContent:'',click(){saved=true;},remove(){}};},body:{appendChild(){}}},navigator:{clipboard:{async writeText(){throw Error('unavailable');}}},Blob,URL:{createObjectURL(){return 'blob:fixture';},revokeObjectURL(){}},setTimeout(fn){fn();},location:{}});
 vm.runInContext(runtime,context);
-if(high.length)assert.equal(node('secondary-prompt').value,render(high));
+assert.equal(node('secondary-prompt').value,render(ids));
+assert(node('secondary-selection-summary').textContent.includes(ids.length+' / '+ids.length));
+if(ids.length>1){
+ boxes[0].checked=false;boxes[0].change();
+ assert.equal(node('secondary-prompt').value,render(ids.slice(1)));
+ assert(node('secondary-selection-summary').textContent.includes((ids.length-1)+' / '+ids.length));
+}
+node('secondary-priority').onclick();
+assert.equal(node('secondary-prompt').value,high.length?render(high):'');
 node('secondary-all').onclick();assert.equal(node('secondary-prompt').value,render(ids));
 node('secondary-none').onclick();assert(node('secondary-copy').disabled);assert.equal(node('secondary-prompt').value,'');
 delegate({target:{closest(){return {dataset:{secondaryCase:ids[0]}};}}});assert.equal(node('secondary-prompt').value,render([ids[0]]));
 assert.equal(context.location.hash,'request-'+encodeURIComponent(ids[0]));
 assert(node('secondary-selection-summary').textContent.includes(ids[0]));
-// Direct links and reloads must override the high-priority default selection.
+// Direct links and reloads must override the all-target default selection.
 context.location.hash='#request-'+encodeURIComponent(ids.at(-1));hashChange();
 assert.equal(node('secondary-prompt').value,render([ids.at(-1)]));
-boxes.forEach(b=>b.checked=plan.cases.some(c=>c.id===b.value&&c.priority==='high'));
+boxes.forEach(b=>b.checked=true);
 vm.runInContext(runtime,context);
 assert.equal(node('secondary-prompt').value,render([ids.at(-1)]));
 // Unknown or malformed target links must not fall back to other selected cases.
