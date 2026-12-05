@@ -1,0 +1,236 @@
+[
+  {
+    "mode": "analysis",
+    "input_bytes": 731121,
+    "input_sha256": "83fd67ec85fb7132e1de8f1fafba396002205dffaea6832692d0f32f02cc8f47",
+    "seconds": 1.032,
+    "peak_rss_bytes": 29401088,
+    "sampled_peak_spool_bytes": 0,
+    "exit_code": 1,
+    "bundle_bytes": 0,
+    "stdout_bytes": 7194,
+    "manifest_complete": null,
+    "first_seen_seconds": {},
+    "case": "tail-4000-analysis",
+    "incomplete_marker": false,
+    "final_spool_retained": false
+  },
+  {
+    "mode": "bundle",
+    "input_bytes": 731121,
+    "input_sha256": "83fd67ec85fb7132e1de8f1fafba396002205dffaea6832692d0f32f02cc8f47",
+    "seconds": 4.188,
+    "peak_rss_bytes": 62734336,
+    "sampled_peak_spool_bytes": 5300543,
+    "exit_code": 1,
+    "bundle_bytes": 15886751,
+    "stdout_bytes": 7425,
+    "manifest_complete": false,
+    "first_seen_seconds": {
+      "suspicious-requests.csv": 1.344,
+      "related-requests.csv": 1.547,
+      "detections.csv": 3.375,
+      "report.json": 3.985,
+      "technical-report.html": 4.094
+    },
+    "warnings": [
+      "Request bodies and response contents are unavailable; authentication results and compromise cannot be verified",
+      "Client address is the recorded peer; forwarded headers are untrusted and proxy topology is unknown",
+      "Distinct-value limit reached; diversity counts are lower bounds",
+      "Too few IP peers for request/error-rate statistical inference",
+      "Missing referer in 4000 parsed requests reduces related detection coverage",
+      "Investigation report is incomplete; inspect inventory and diagnostic completeness",
+      "Analysis or original-file provenance is incomplete"
+    ],
+    "artifact_count": 66,
+    "suspicious-requests.csv": {
+      "rows": 86,
+      "bytes": 188562
+    },
+    "related-requests.csv": {
+      "rows": 4000,
+      "bytes": 7917274
+    },
+    "case": "tail-4000-bundle",
+    "incomplete_marker": false,
+    "final_spool_retained": false,
+    "recorded_spool_bytes": 5300543
+  },
+  {
+    "mode": "analysis",
+    "input_bytes": 7029481,
+    "input_sha256": "893c0373821f60f270d601f5b364e14f86924360226f7c56cc26ad93c4e7fa49",
+    "seconds": 7.547,
+    "peak_rss_bytes": 34897920,
+    "sampled_peak_spool_bytes": 0,
+    "exit_code": 1,
+    "bundle_bytes": 0,
+    "stdout_bytes": 8144,
+    "manifest_complete": null,
+    "first_seen_seconds": {},
+    "case": "tail-40000-analysis",
+    "incomplete_marker": false,
+    "final_spool_retained": false
+  },
+  {
+    "mode": "bundle",
+    "input_bytes": 7029481,
+    "input_sha256": "893c0373821f60f270d601f5b364e14f86924360226f7c56cc26ad93c4e7fa49",
+    "seconds": 59.391,
+    "peak_rss_bytes": 61497344,
+    "sampled_peak_spool_bytes": 51909605,
+    "exit_code": 1,
+    "bundle_bytes": 124856547,
+    "stdout_bytes": 8473,
+    "manifest_complete": false,
+    "first_seen_seconds": {
+      "suspicious-requests.csv": 11.391,
+      "related-requests.csv": 14.547,
+      "detections.csv": 56.891,
+      "report.json": 58.984,
+      "technical-report.html": 59.187
+    },
+    "warnings": [
+      "Request bodies and response contents are unavailable; authentication results and compromise cannot be verified",
+      "Client address is the recorded peer; forwarded headers are untrusted and proxy topology is unknown",
+      "Distinct-value limit reached; diversity counts are lower bounds",
+      "Tracked-key limit reached; behavior/statistical coverage is incomplete",
+      "Too few IP peers for request/error-rate statistical inference",
+      "Missing referer in 40000 parsed requests reduces related detection coverage",
+      "Investigation report is incomplete; inspect inventory and diagnostic completeness",
+      "Analysis or original-file provenance is incomplete",
+      "Statistics detail limit reached; inspect other buckets, unique-IP quality and truncated labels"
+    ],
+    "artifact_count": 82,
+    "suspicious-requests.csv": {
+      "rows": 452,
+      "bytes": 1387041
+    },
+    "related-requests.csv": {
+      "rows": 40000,
+      "bytes": 114139287
+    },
+    "case": "tail-40000-bundle",
+    "incomplete_marker": false,
+    "final_spool_retained": false,
+    "recorded_spool_bytes": 51909605
+  },
+  {
+    "mode": "analysis",
+    "input_bytes": 66272659,
+    "input_sha256": "e324866358022952b825fcc7a60dd0d0f42a3fce3bef95c9d60fc3e2cc19fbc6",
+    "seconds": 106.047,
+    "peak_rss_bytes": 38137856,
+    "sampled_peak_spool_bytes": 0,
+    "exit_code": 1,
+    "bundle_bytes": 0,
+    "stdout_bytes": 11443,
+    "manifest_complete": null,
+    "first_seen_seconds": {},
+    "case": "full-analysis",
+    "incomplete_marker": false,
+    "final_spool_retained": false
+  },
+  {
+    "mode": "bundle",
+    "input_bytes": 66272659,
+    "input_sha256": "e324866358022952b825fcc7a60dd0d0f42a3fce3bef95c9d60fc3e2cc19fbc6",
+    "seconds": 699.344,
+    "peak_rss_bytes": 45735936,
+    "sampled_peak_spool_bytes": 492542897,
+    "exit_code": 1,
+    "bundle_bytes": 1073740393,
+    "stdout_bytes": 0,
+    "manifest_complete": null,
+    "first_seen_seconds": {
+      "suspicious-requests.csv": 215.25,
+      "related-requests.csv": 311.328
+    },
+    "suspicious-requests.csv": {
+      "rows": 52064,
+      "bytes": 158198292
+    },
+    "related-requests.csv": {
+      "rows": 314703,
+      "bytes": 915542016
+    },
+    "case": "full-bundle",
+    "incomplete_marker": true,
+    "final_spool_retained": false
+  },
+  {
+    "mode": "bundle",
+    "input_bytes": 355400,
+    "input_sha256": "318c194bc606e790dbecfb3a4eef22483ee09a7770821ee441a509f673362c8d",
+    "seconds": 3.016,
+    "peak_rss_bytes": 80269312,
+    "sampled_peak_spool_bytes": 3371314,
+    "exit_code": 0,
+    "bundle_bytes": 6768267,
+    "stdout_bytes": 6317,
+    "manifest_complete": true,
+    "first_seen_seconds": {
+      "suspicious-requests.csv": 1.578,
+      "related-requests.csv": 1.781,
+      "detections.csv": 2.703,
+      "report.json": 2.906
+    },
+    "warnings": [
+      "Request bodies and response contents are unavailable; authentication results and compromise cannot be verified",
+      "Client address is the recorded peer; forwarded headers are untrusted and proxy topology is unknown",
+      "Too few IP peers for request/error-rate statistical inference",
+      "Missing referer in 4000 parsed requests reduces related detection coverage"
+    ],
+    "artifact_count": 80,
+    "suspicious-requests.csv": {
+      "rows": 200,
+      "bytes": 212910
+    },
+    "related-requests.csv": {
+      "rows": 4000,
+      "bytes": 2743919
+    },
+    "case": "sources-1",
+    "incomplete_marker": false,
+    "final_spool_retained": false,
+    "recorded_spool_bytes": 3371314
+  },
+  {
+    "mode": "bundle",
+    "input_bytes": 360011,
+    "input_sha256": "86e5fe74b43eb7dc0fc8bab487f60fcb7bb49a6b891bca0e3b8a6211fb4d8ed5",
+    "seconds": 2.782,
+    "peak_rss_bytes": 74973184,
+    "sampled_peak_spool_bytes": 3720315,
+    "exit_code": 0,
+    "bundle_bytes": 18838219,
+    "stdout_bytes": 6226,
+    "manifest_complete": true,
+    "first_seen_seconds": {
+      "suspicious-requests.csv": 1.266,
+      "related-requests.csv": 1.36,
+      "detections.csv": 1.578,
+      "report.json": 2.172,
+      "technical-report.html": 2.578,
+      "manifest.json": 2.688
+    },
+    "warnings": [
+      "Request bodies and response contents are unavailable; authentication results and compromise cannot be verified",
+      "Client address is the recorded peer; forwarded headers are untrusted and proxy topology is unknown",
+      "Missing referer in 4000 parsed requests reduces related detection coverage"
+    ],
+    "artifact_count": 314,
+    "suspicious-requests.csv": {
+      "rows": 200,
+      "bytes": 173220
+    },
+    "related-requests.csv": {
+      "rows": 1000,
+      "bytes": 623590
+    },
+    "case": "sources-128",
+    "incomplete_marker": false,
+    "final_spool_retained": false,
+    "recorded_spool_bytes": 3720315
+  }
+]
