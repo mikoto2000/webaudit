@@ -2,6 +2,8 @@ package audit
 
 import (
 	"bytes"
+	"fmt"
+	"io"
 	"reflect"
 	"strings"
 	"testing"
@@ -103,5 +105,25 @@ func TestExecutiveQuickRisksMatchVisibleDetails(t *testing.T) {
 				t.Fatal("summary changed the underlying risk model")
 			}
 		})
+	}
+}
+
+func TestReportReadingAndAnalysisScope(t *testing.T) {
+	for _, unparsed := range []int64{0, 1} {
+		r := &InvestigationReport{Metadata: BundleOptions{Language: "en"}, Summary: InvestigationSummary{TotalLines: 4000, ParsedLines: 4000 - unparsed, UnparsedLines: unparsed}}
+		r.Analysis.Missing = map[string]int64{"host": 3}
+		r.Statistics.Truncated = true
+		for _, render := range []func(io.Writer, *InvestigationReport) error{renderExecutiveReport, writeInvestigationHTML} {
+			var buf bytes.Buffer
+			if err := render(&buf, r); err != nil {
+				t.Fatal(err)
+			}
+			page := buf.String()
+			for _, want := range []string{fmt.Sprintf("Observed 4000 lines, parsed %d, unparsed %d", 4000-unparsed, unparsed), "Processing was incomplete", "host (3)", "Statistics detail limit reached", "#run-limitations"} {
+				if !strings.Contains(page, want) {
+					t.Errorf("missing %q", want)
+				}
+			}
+		}
 	}
 }
