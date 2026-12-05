@@ -1,0 +1,4 @@
+timestamp,relation,method,request_uri,status_code,source_file,source_line,request_id,source_ip,user_agent,direct_target_ids,related_target_ids
+2026-11-01T00:00:01Z,direct,GET,/.env,404,F:\project\webaudit\webaudit\examples\sample.log,2,REQ-72234dab04a0e98abcad2fe7f858b3ca,192.0.2.10,BrowserA,WA-68533c54f477aefb;DET-f46f1e0d8936861b6d6ee668e0da5ee5,DET-b6d5148bc59c70cbffcf97c3fe64fca4
+2026-11-01T00:00:02Z,direct,GET,/.env,200,F:\project\webaudit\webaudit\examples\sample.log,3,REQ-a13a2646262f386b55cdbdedb0d87e8f,192.0.2.10,BrowserA,WA-68533c54f477aefb;DET-f46f1e0d8936861b6d6ee668e0da5ee5,DET-b6d5148bc59c70cbffcf97c3fe64fca4
+2026-11-01T00:00:03Z,direct,GET,/.env,200,F:\project\webaudit\webaudit\examples\sample.log,4,REQ-12b11e2bf2623cdebf2c82469c8b69d1,192.0.2.10,BrowserA,WA-68533c54f477aefb;DET-f46f1e0d8936861b6d6ee668e0da5ee5,DET-b6d5148bc59c70cbffcf97c3fe64fca4

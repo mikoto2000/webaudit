@@ -244,12 +244,12 @@ ltsich/http-w00tw00t,hub,trigger,,,detect w00tw00t,true,true,ip;recorded_time;ta
 WA-access_bypass,webaudit,signature,access_bypass,high,Access-control bypass path attempt,true,true,target,url: /\.\.;/|/;/|/;jsessionid
 WA-command_injection,webaudit,signature,command_injection,critical,Command injection attempt,true,true,target,url: (?:;|\||\$\(|`|\n)\s*(?:whoami|id|uname|cat|curl|wget|bash|sh|powershell)(?:\b)|/bin/(?:ba)?sh|/dev/tcp/|\$\{ifs\}
 WA-crlf_injection,webaudit,signature,crlf_injection,medium,CRLF injection attempt,true,true,target,url: %0d%0a|%0a%0d|\r\n
-WA-cve_probe,webaudit,signature,cve_probe,medium,Selected vulnerable component probe,true,true,target,url: /vendor/phpunit/|/phpunit/src/util/php/eval-stdin|/actuator/(?:env|heapdump|gateway)|/wls-wsat/|/remote/fgt_lang\?
+WA-cve_probe,webaudit,signature,cve_probe,medium,Request matches a component probe pattern (installation and vulnerability unverified),true,true,target,url: /vendor/phpunit/|/phpunit/src/util/php/eval-stdin|/actuator/(?:env|heapdump|gateway)|/wls-wsat/|/remote/fgt_lang\?
 WA-deserialization,webaudit,signature,deserialization,high,Deserialization/RCE payload attempt,true,true,target,"url: java\.lang\.(?:runtime|processbuilder)|__reduce__|pickle\.loads|ysoserial|_\$\$nd_func|o:[0-9]+:"""
-WA-iis_aspnet,webaudit,signature,iis_aspnet,medium,IIS sensitive endpoint probe,true,true,target,url: /(?:trace|elmah)\.axd|/app_data/|/global\.asax
+WA-iis_aspnet,webaudit,signature,iis_aspnet,medium,Request matches an IIS endpoint probe pattern (IIS deployment unverified),true,true,target,url: /(?:trace|elmah)\.axd|/app_data/|/global\.asax
 WA-ldap_injection,webaudit,signature,ldap_injection,high,LDAP injection attempt,true,true,target,url: \)\((?:uid|cn|userpassword|objectclass)=
 WA-lfi_traversal,webaudit,signature,lfi_traversal,high,Traversal or local inclusion attempt,true,true,target,url: \.\./|/etc/(?:passwd|shadow)|/proc/self/|php://(?:filter|input)|(?:file|phar|zip):///|windows/system32|boot\.ini
-WA-log4shell,webaudit,signature,log4shell,critical,Log4Shell-style lookup attempt,true,true,target,url_headers: \$\{(?:jndi:|\$\{|lower:|upper:|::-j)
+WA-log4shell,webaudit,signature,log4shell,critical,Request matches a Log4Shell lookup pattern (Log4j deployment unverified),true,true,target,url_headers: \$\{(?:jndi:|\$\{|lower:|upper:|::-j)
 WA-method,webaudit,signature,method,low,Unusual HTTP method,true,true,method,method: ^(?:TRACE|TRACK|DEBUG|CONNECT)$
 WA-nosqli,webaudit,signature,nosqli,high,NoSQL operator injection attempt,true,true,target,url: \[\$(?:ne|gt|lt|gte|lte|regex|where|exists|in|nin|or)\]|\$where\s*[=:]
 WA-null_byte,webaudit,signature,null_byte,medium,Null-byte encoding attempt,true,true,target,url: %00|\x00|%c0%80
@@ -260,11 +260,11 @@ WA-rfi,webaudit,signature,rfi,high,Remote inclusion candidate,true,true,target,u
 WA-scanner,webaudit,signature,scanner,medium,Identified scanner User-Agent,true,true,user_agent,ua: \b(?:sqlmap|nikto|nuclei|gobuster|dirbuster|dirsearch|wpscan|wfuzz|ffuf|feroxbuster|masscan|zgrab|acunetix|nmap)\b
 WA-sensitive_file,webaudit,signature,sensitive_file,high,Sensitive resource probe,true,true,target,url: /(?:\.env(?:\.[a-z0-9_-]+)?|\.git/(?:config|head)|\.svn/entries|\.htpasswd|id_rsa|\.aws/credentials|dump\.sql|database\.sql|wp-config\.php(?:\.bak)?|web\.config)(?:[?;/]|$)
 WA-shellshock,webaudit,signature,shellshock,critical,Shellshock function payload,true,true,target,url_headers: \(\)\s*\{
-WA-spring4shell,webaudit,signature,spring4shell,critical,Spring classloader manipulation attempt,true,true,target,url: class\.(?:module\.)?classloader|springframework[^&]*classloader
+WA-spring4shell,webaudit,signature,spring4shell,critical,Request matches a Spring classloader manipulation pattern (Spring deployment unverified),true,true,target,url: class\.(?:module\.)?classloader|springframework[^&]*classloader
 WA-sqli,webaudit,signature,sqli,high,SQL injection attempt,true,true,target,"url: union(?:\s|/\*.*?\*/|\+)+(?:all\s+)?select|(?:'|\"")\s*(?:or|and)\s+|\b(?:or|and)\s+1\s*=\s*1|\b(?:sleep|pg_sleep|benchmark|load_file)\s*\(|information_schema|into\s+(?:out|dump)file"
 WA-ssrf,webaudit,signature,ssrf,high,SSRF or metadata target attempt,true,true,target,url: (?:169\.254\.169\.254|metadata\.google|100\.100\.100\.200)|=(?:https?://(?:localhost\b|127\.|\[::1\]|192\.168\.|10\.[0-9])|(?:gopher|dict)://)
 WA-ssti,webaudit,signature,ssti,high,Template injection attempt,true,true,target,url: \{\{\s*(?:[0-9]+\s*\*|config\b|self\b|request\b)|\$\{\s*[0-9]+\s*\*|\{%\s*(?:import|include)
-WA-struts_ognl,webaudit,signature,struts_ognl,critical,Struts/OGNL payload attempt,true,true,target,url: _memberaccess|ognl\.|@java\.lang|#context\[
+WA-struts_ognl,webaudit,signature,struts_ognl,critical,Request matches a Struts/OGNL payload pattern (Struts deployment unverified),true,true,target,url: _memberaccess|ognl\.|@java\.lang|#context\[
 WA-webshell,webaudit,signature,webshell,critical,Webshell probe (not proof of presence),true,true,target,url: /(?:c99|r57|wso|shell|cmd|b374k)\.(?:php|jsp|asp|aspx)(?:[?;/]|$)|[?&]cmd=(?:whoami|id|cat|dir)\b
 WA-xpath_injection,webaudit,signature,xpath_injection,medium,XPath injection attempt,true,true,target,url: /child::|\]\[position\(|\bor\s+count\(
 WA-xss,webaudit,signature,xss,medium,XSS payload attempt,true,true,target,url: <(?:script|svg|img|iframe)\b|javascript\s*:|\bon(?:error|load|mouseover)\s*=

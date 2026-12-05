@@ -130,7 +130,12 @@ func (c *sessionCollector) export(b *bundleWriter, spoolTruncated bool) (Session
 	}
 	err := b.csv("sessions/index.csv", []string{"session_id", "session_csv", "target_id", "retained_requests", "direct_requests"}, func(write func(...string) error) error {
 		for _, s := range c.evidence.Sessions {
-			for _, target := range s.Targets {
+			ids := s.Targets
+			if len(ids) == 0 {
+				// A row can be directly detected after the finding limit is reached.
+				ids = []string{""}
+			}
+			for _, target := range ids {
 				if err := write(s.ID, s.CSV, target, strconv.Itoa(s.Rows), strconv.Itoa(s.Direct)); err != nil {
 					return err
 				}

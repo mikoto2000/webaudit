@@ -1,0 +1,2 @@
+timestamp,relation,method,request_uri,status_code,source_file,source_line,request_id,source_ip,user_agent,direct_target_ids,related_target_ids
+2026-11-01T00:00:20Z,direct,GET,/?q=%3Cscript%3E,200,F:\project\webaudit\webaudit\examples\sample.log,9,REQ-20f714c193bf6f9b3448652aebc29bd1,192.0.2.40,<script>alert('untrusted')</script>,WA-e3ae05f55589ce85;DET-e04a802150d1b00d86916f0c97ab9cc8,DET-cc311f887afd7349be15d29b4be5fc5d
